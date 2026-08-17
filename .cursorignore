@@ -1,0 +1,46 @@
+# Git
+.git/
+
+# PHP / Composer dependencies
+/vendor/
+
+# Node dependencies
+/node_modules/
+
+# Laravel generated/runtime files
+/storage/logs/
+/storage/framework/
+/storage/app/
+/bootstrap/cache/
+
+# Laravel generated public storage
+/public/storage/
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+
+# Logs and caches
+*.log
+.phpunit.result.cache
+.phpunit.cache/
+
+# Database/runtime files
+*.sqlite
+*.sqlite3
+
+# Archives
+*.zip
+*.tar
+*.gz
+
+# Large video files
+*.mp4
+*.mov
+*.avi
+*.mkv
+*.webm
+
+# Large/raw image files
+*.heic

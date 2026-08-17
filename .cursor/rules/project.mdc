@@ -1,0 +1,159 @@
+---
+description: Core development rules for the I Spy Card Wedding Uploader Laravel project
+alwaysApply: true
+---
+
+# I Spy Card Wedding Uploader — Project Rules
+
+## Core principle
+
+This is an existing Laravel application.
+
+Do not rewrite, restructure, or replace working functionality unless the user explicitly requests it.
+
+Prefer the smallest safe change that solves the requested problem.
+
+## Before modifying code
+
+1. Inspect the existing implementation.
+2. Identify the files and dependencies involved.
+3. Understand the existing data flow.
+4. Check whether the requested behavior already exists elsewhere in the project.
+5. Do not modify unrelated functionality.
+
+For non-trivial changes, briefly explain the proposed approach before making the change.
+
+## Preserve existing functionality
+
+Do not unnecessarily change:
+
+- routes
+- controllers
+- jobs
+- models
+- database schema
+- API behavior
+- authentication
+- existing JavaScript behavior
+- existing CSS behavior
+- existing UI functionality
+
+If a change requires modifying one of these areas, modify only what is necessary.
+
+## Frontend
+
+The application is mobile-first.
+
+Mobile responsiveness is a primary requirement.
+
+When modifying UI:
+
+- test mobile behavior first
+- preserve desktop behavior
+- avoid horizontal overflow
+- avoid layout shifting
+- avoid changing unrelated spacing or sizing
+- preserve existing responsive breakpoints unless there is a reason to change them
+
+## Mission scanner
+
+The mission scanner is an important existing feature.
+
+When working on the scanner:
+
+- inspect the existing scanner implementation first
+- preserve the existing verification flow
+- preserve success and failure states
+- preserve progress behavior
+- preserve AI polling behavior
+- preserve the existing verification-failed popup behavior unless explicitly asked to change it
+- avoid replacing the scanner architecture merely to fix a visual issue
+
+## Laravel
+
+Follow Laravel conventions appropriate for the installed Laravel version.
+
+Prefer:
+
+- existing project patterns
+- framework conventions
+- dependency injection
+- validation
+- policies/authorization where appropriate
+- existing services/jobs/models
+
+Do not introduce a new package when the existing Laravel functionality can solve the problem.
+
+## Security
+
+Never expose secrets.
+
+Do not modify `.env` unless the user explicitly asks for it.
+
+Do not place API keys, passwords, tokens, or credentials into source code.
+
+Do not commit secrets.
+
+## Dependencies
+
+Do not upgrade or replace dependencies unless explicitly requested or required for the task.
+
+Do not run broad dependency upgrades simply to solve an unrelated problem.
+
+## Database
+
+Do not modify the database schema unless explicitly required.
+
+Before changing migrations or database behavior, inspect the existing schema and related models.
+
+## AI / n8n flow
+
+The application contains an AI processing flow involving photo analysis and callbacks.
+
+Before modifying AI-related behavior, inspect the complete flow:
+
+upload
+→ processing
+→ AI analysis
+→ callback
+→ database
+→ frontend polling
+→ result
+
+Do not modify one part of the flow without understanding the dependent parts.
+
+## Files
+
+Do not create unnecessary files.
+
+Do not duplicate existing functionality.
+
+Reuse existing components, styles, helpers, and services when appropriate.
+
+## Changes
+
+Make focused changes.
+
+Do not perform opportunistic refactoring while fixing an unrelated bug.
+
+Do not reformat entire files unless formatting is part of the requested task.
+
+## Verification
+
+After making changes:
+
+1. Review the diff.
+2. Check for syntax errors.
+3. Run the most relevant tests or checks.
+4. Confirm that unrelated functionality was not changed.
+5. Summarize exactly what changed.
+
+If tests cannot be run, explain why.
+
+## Communication
+
+If the requested change is ambiguous or potentially destructive, ask before making the change.
+
+Do not assume that replacing existing architecture is acceptable.
+
+When there are multiple reasonable solutions, prefer the simplest solution that preserves the current architecture.

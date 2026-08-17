@@ -1,0 +1,40 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: .docker/php/Dockerfile
+    volumes:
+      - .:/var/www/html
+      - storage_data:/var/www/html/storage/app/public
+    environment:
+      - QUEUE_CONNECTION=database
+
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+    volumes:
+      - .:/var/www/html
+      - ./.docker/nginx/default.conf:/etc/nginx/conf.d/default.conf
+      - storage_data:/var/www/html/storage/app/public
+    depends_on:
+      - app
+
+  # Runs `php artisan queue:work` so video-compression jobs (ffmpeg,
+  # installed in the same image) get processed. This replaces the original
+  # project's separate HandBrake container + 60s polling loop.
+  queue:
+    build:
+      context: .
+      dockerfile: .docker/php/Dockerfile
+    command: php artisan queue:work --sleep=3 --tries=2
+    volumes:
+      - .:/var/www/html
+      - storage_data:/var/www/html/storage/app/public
+    environment:
+      - QUEUE_CONNECTION=database
+    depends_on:
+      - app
+
+volumes:
+  storage_data:

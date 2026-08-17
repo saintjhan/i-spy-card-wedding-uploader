@@ -1,0 +1,1169 @@
+@php
+    $theme = $wedding['theme'] ?? [];
+    $themePrimary = $theme['primary'] ?? '#6f7b48';
+    $themeAccent = $theme['accent'] ?? '#87b9e9';
+    $themeBackground = $theme['background'] ?? '#faf8f5';
+@endphp
+
+<!-- I Spy Wedding Home — home-new1.blade.php -->
+<!doctype html>
+
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>I Spy — {{ strip_tags($wedding['name'] ?? ($wedding['title'] ?? 'Wedding Mission')) }}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Playfair+Display:ital,wght@0,500;1,500&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Great+Vibes&family=Montserrat:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="{{ asset('css/wedding-theme.css') }}">
+    <style>
+        :root {
+            --theme-primary: {{ $themePrimary }};
+            --theme-accent: {{ $themeAccent }};
+            --theme-background: {{ $themeBackground }};
+        }
+
+        #leaderboard,
+        #successLeaderboard {
+            margin-top: 18px;
+            padding: 16px 16px 10px;
+            border-radius: 18px;
+            border: 1px solid rgba(120, 134, 92, .18);
+            background: linear-gradient(180deg, rgba(255, 255, 255, .96), rgba(250, 248, 243, .96));
+            box-shadow: 0 10px 24px rgba(67, 52, 30, .08);
+        }
+
+        #leaderboard .leader,
+        #successLeaderboard .leader {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 14px;
+            padding: 14px 4px;
+            border-bottom: 1px solid rgba(120, 134, 92, .10);
+            font-family: 'DM Sans', sans-serif;
+            border-left: 4px solid transparent;
+            padding-left: 12px;
+            border-radius: 12px;
+            margin-bottom: 2px;
+        }
+
+        #leaderboard .leader:last-child,
+        #successLeaderboard .leader:last-child {
+            border-bottom: 0;
+        }
+
+        #leaderboard .leader-top,
+        #successLeaderboard .leader-top {
+            color: #b88916;
+            font-weight: 600;
+            background: linear-gradient(90deg, rgba(255, 215, 112, .18), rgba(255, 248, 220, .52));
+            border-left-color: #c89b2c;
+            box-shadow: inset 0 0 0 1px rgba(200, 155, 44, .10);
+        }
+
+        #leaderboard .leader[data-rank="2"],
+        #successLeaderboard .leader[data-rank="2"] {
+            background: rgba(120, 134, 92, .04);
+            border-left-color: rgba(167, 167, 167, .85);
+        }
+
+        #leaderboard .leader[data-rank="3"],
+        #successLeaderboard .leader[data-rank="3"] {
+            background: rgba(120, 134, 92, .03);
+            border-left-color: rgba(178, 115, 51, .82);
+        }
+
+        #leaderboard .leader span,
+        #successLeaderboard .leader span {
+            display: inline-flex;
+            align-items: baseline;
+            gap: 6px;
+        }
+
+        #leaderboard .leader small,
+        #successLeaderboard .leader small {
+            color: #8c837b;
+            font-size: 12px;
+        }
+
+        #leaderboard .leader b,
+        #successLeaderboard .leader b {
+            font-size: 18px;
+            line-height: 1;
+        }
+
+        #leaderboard .leader[data-rank="1"] b,
+        #successLeaderboard .leader[data-rank="1"] b {
+            color: #b88916;
+        }
+
+        #leaderboard .leader[data-rank="2"] b,
+        #successLeaderboard .leader[data-rank="2"] b {
+            color: #7f7f7f;
+        }
+
+        #leaderboard .leader[data-rank="3"] b,
+        #successLeaderboard .leader[data-rank="3"] b {
+            color: #a56a2a;
+        }
+
+        .celebration-burst,
+        .celebration-balloon,
+        .celebration-fall {
+            animation-fill-mode: both;
+        }
+    </style>
+
+
+</head>
+
+<body> @php
+    $hunt = $wedding['scavenger_hunt'] ?? config('wedding.scavenger_hunt');
+    $items = $hunt['items'] ?? [];
+    $base = '';
+@endphp <main class="app">
+        <section class="screen welcome active" id="welcome">
+            <div>
+                <div class="eyebrow">The secret mission · Agent no. <span id="agentNo">?</span></div>
+                <h1>Welcome, <span class="script">agent</span></h1>
+                <p class="muted">Before you start, tell us your name. It will sign each of your captures.</p>
+                <form id="startForm"><label class="label" for="guestName">Your name</label><input class="field"
+                        id="guestName" maxlength="100" placeholder="Anna, George, Auntie Carmen…" required
+                        autocomplete="name"><button class="btn" type="submit">Start the mission →</button>
+                    <div class="error" id="startError"></div>
+                </form>
+                <p class="privacy">Only the couple will see what you capture.</p>
+            </div>
+        </section>
+
+        <section class="screen" id="missions">
+            <div class="topline">
+                <div class="eyebrow">I Spy · Wedding edition</div>
+                <div class="eyebrow">Agent <span id="missionAgentNo"></span></div>
+            </div>
+            <h2>Your <span class="script">mission</span></h2>
+            <p class="muted">Pick a scene and capture it during the wedding. Complete them all.</p>
+            <div class="progress-copy"><span id="score">0</span> / {{ count($items) }} captured</div>
+            <div class="progress"><span id="progressBar" style="width:0"></span></div>
+            <div class="mission-grid">
+                @foreach ($items as $index => $item)
+                    <button class="mission" data-key="{{ $item['key'] }}" data-label="{{ $item['label'] }}"><span
+                            class="number">{{ str_pad($index + 1, 2, '0', STR_PAD_LEFT) }}</span><span
+                            class="done-dot">✓</span>
+                        <p>{{ $item['label'] }}</p><span class="capture">Capture →</span>
+                    </button>
+                    @if ($index === min(5, count($items) - 1))
+            </div><button class="wide-card toggle" data-target="leaderboard"><span>♮ &nbsp; Agent
+                    leaderboard</span><b>›</b></button>
+            <div class="drawer" id="leaderboard"></div>
+            <button class="wide-card toggle" data-target="photos"><span>▧ &nbsp; Your photos</span><b
+                    id="photoCount">0</b></button>
+            <div class="drawer" id="photos">
+                <div class="thumbs" id="photoGrid"></div>
+            </div>
+            <div class="mission-grid">
+                @endif
+                @endforeach
+            </div>
+            <div class="admin-access">
+                <a class="admin-link" href="{{ $base }}/admin" aria-label="Private album administration">
+                    <span class="admin-icon" aria-hidden="true">♢</span>
+                    <span class="admin-copy">
+                        <strong>Private album</strong>
+                        <small>Administration</small>
+                    </span>
+                    <span class="admin-arrow" aria-hidden="true">→</span>
+                </a>
+            </div>
+        </section>
+
+        <section class="screen" id="upload">
+            <div class="upload-head"><button class="back" id="back">‹</button>
+                <div class="scene-chip"><small>Your scene</small><strong id="sceneLabel"></strong></div>
+            </div>
+            <div class="upload-title">
+                <h2>Show it</h2>
+                <p class="muted">Upload a photo or video. You can add several.</p>
+            </div>
+            <form id="uploadForm">
+
+                <div class="upload-visual-area">
+
+                    <label class="drop" for="file" id="uploadPicker">
+                        <span class="camera">⌾</span>
+                        <strong>Take or choose photo · video</strong>
+                        <small>Tap here to open your camera or library</small>
+
+                        <input id="file" name="files" type="file"
+                            accept="image/jpeg,image/png,image/heic,image/heif,video/*" required>
+                    </label>
+
+                    <div class="selected" id="selected"></div>
+
+                </div>
+                <div class="caption"><span class="label">Signed by <b id="signedBy"></b></span>
+                    <textarea id="caption" maxlength="500" placeholder="A few words for the couple… (optional)"></textarea>
+                </div>
+                <div class="error" id="error"></div><button class="btn" id="send" type="submit"
+                    disabled>Send</button>
+            </form>
+        </section>
+
+        <section class="screen success" id="success">
+            <div class="confetti" id="confetti"></div>
+            <div class="check">✓</div>
+            <h2>Scene captured</h2>
+            <div class="steps" id="steps"></div>
+            <p><span id="successScore">1</span> of {{ count($items) }} captured</p>
+            <div class="summary">
+                <div class="eyebrow">Still to capture</div>
+                <ul id="remaining"></ul>
+            </div>
+            <div class="rank"><strong id="rankText">Mission updated</strong>
+                <div class="rank-row"><span id="successName"></span><b><span id="rankScore">0</span> scenes</b></div>
+            </div><button class="btn" id="next">On to the next one</button>
+            <div class="drawer open" id="successLeaderboard"></div>
+        </section>
+
+    </main>
+    <div class="lightbox" id="lightbox" aria-hidden="true"><button class="lightbox-close" id="lightboxClose"
+            aria-label="Close enlarged photo">×</button>
+        <div id="lightboxContent"></div>
+    </div>
+    <!-- Live mission scanner. The upload/AI workflow stays unchanged; this is only its visual processing state. -->
+    <div class="mission-scanner-overlay" id="missionScannerOverlay" aria-hidden="true">
+        <div class="mission-scanner-modal" role="status" aria-live="polite" aria-labelledby="missionScannerTitle">
+            <div class="mission-scanner-matrix" aria-hidden="true">
+                <div class="mission-matrix-stream"></div>
+                <div class="mission-matrix-stream"></div>
+                <div class="mission-matrix-stream"></div>
+                <div class="mission-matrix-stream"></div>
+                <div class="mission-matrix-stream"></div>
+                <div class="mission-matrix-stream"></div>
+                <div class="mission-matrix-stream"></div>
+                <div class="mission-matrix-stream"></div>
+                <div class="mission-matrix-stream"></div>
+                <div class="mission-matrix-stream"></div>
+                <div class="mission-matrix-stream"></div>
+                <div class="mission-matrix-stream"></div>
+                <div class="mission-matrix-stream"></div>
+                <div class="mission-matrix-stream"></div>
+                <div class="mission-matrix-stream"></div>
+                <div class="mission-matrix-stream"></div>
+            </div>
+            <p class="mission-scanner-kicker">Mission Report</p>
+            <h2 class="mission-scanner-title" id="missionScannerTitle">Scanning Scene</h2>
+            <div class="mission-scanner-agent" aria-hidden="true">
+                <div class="mission-scanner-corners"></div>
+                <div class="mission-scanner-scanline"></div>
+                <img class="mission-scanner-agent-image" src="{{ asset('img/agent-scan.png') }}" alt="">
+            </div>
+            <div class="mission-scanner-status">
+                <div class="mission-scanner-target" aria-hidden="true"><span></span></div>
+                <div class="mission-scanner-status-label">Status</div>
+                <div class="mission-scanner-status-row">
+                    <div class="mission-scanner-message" id="scanMessage">Analyzing scene...</div>
+                    <div class="mission-scanner-percent" id="scanPercent">0%</div>
+                </div>
+                <div class="mission-scanner-progress" id="scanProgress" aria-hidden="true"></div>
+                <div class="mission-scanner-status-sub" id="scanSubMessage">Our agents are reviewing the photo for
+                    important details.</div>
+            </div>
+            <div class="mission-scanner-footer">
+                <span class="mission-scanner-camera" aria-hidden="true"></span>
+                <span>PLEASE WAIT</span>
+                <span class="mission-scanner-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Verification success modal: shown after AI confirms challenge_met === true. -->
+    <div class="success-verification-overlay" id="successVerificationOverlay" aria-hidden="true">
+        <div class="success-verification-modal" role="status" aria-live="polite"
+            aria-labelledby="successVerificationTitle">
+            <div class="success-verification-matrix" aria-hidden="true">
+                <div class="success-matrix-stream"></div>
+                <div class="success-matrix-stream"></div>
+                <div class="success-matrix-stream"></div>
+                <div class="success-matrix-stream"></div>
+                <div class="success-matrix-stream"></div>
+                <div class="success-matrix-stream"></div>
+                <div class="success-matrix-stream"></div>
+                <div class="success-matrix-stream"></div>
+                <div class="success-matrix-stream"></div>
+                <div class="success-matrix-stream"></div>
+                <div class="success-matrix-stream"></div>
+                <div class="success-matrix-stream"></div>
+            </div>
+
+            <p class="success-verification-kicker">Mission Report</p>
+            <h2 class="success-verification-title" id="successVerificationTitle">
+                Verification Success
+            </h2>
+            <p class="success-verification-subtitle">&gt; MISSION MATCH CONFIRMED &lt;</p>
+
+            <div class="success-verification-agent" aria-hidden="true">
+                <div class="success-verification-corners"></div>
+                <div class="success-verification-radar"></div>
+                <img src="{{ asset('img/agent-success.png') }}" alt="">
+                <div class="success-verification-complete-badge">Verified</div>
+            </div>
+
+            <div class="success-verification-status">
+                <div class="success-verification-target" aria-hidden="true"><span></span></div>
+                <div class="success-verification-status-label">Status</div>
+                <div class="success-verification-status-row">
+                    <div class="success-verification-message">Mission match confirmed</div>
+                    <div class="success-verification-percent" id="successVerificationPercent">100%</div>
+                </div>
+                <div class="success-verification-progress" aria-hidden="true">
+                    <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                    <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                </div>
+                <div class="success-verification-status-sub">Mission objective matched successfully.</div>
+            </div>
+
+            <div class="success-verification-footer">
+                <span class="success-verification-check" aria-hidden="true">✓</span>
+                <span>MISSION VERIFIED • COMPLETE</span>
+                <span class="success-verification-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Verification failed modal: reason is populated from the real AI result. -->
+    <div class="verification-overlay" id="verificationOverlay" aria-hidden="true">
+        <div class="verification-modal" role="dialog" aria-modal="true" aria-labelledby="verificationTitle">
+            <button class="verification-close" id="verificationClose" type="button"
+                aria-label="Close verification failed message">×</button>
+
+            <div class="verification-content">
+                <p class="verification-kicker">Mission report</p>
+
+                <h2 class="verification-title" id="verificationTitle">
+                    Verification Failed
+                </h2>
+
+
+
+                <div class="verification-agent" aria-hidden="true">
+                    <div class="verification-scanlines"></div>
+                    <img src="{{ asset('img/agent-search.png') }}" alt="">
+                </div>
+
+                <div class="verification-reason-box">
+                    <span class="verification-target" aria-hidden="true"></span>
+                    <span class="verification-reason-label">Reason</span>
+                    <p class="verification-reason" id="verificationReason"></p>
+                </div>
+
+                <button class="verification-try" id="tryAnotherPhoto" type="button">
+                    <span class="verification-camera-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" focusable="false">
+                            <path
+                                d="M8.2 6.5 9.5 4h5l1.3 2.5H19a2 2 0 0 1 2 2v8.5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8.5a2 2 0 0 1 2-2h3.2Z" />
+                            <circle cx="12" cy="12.5" r="3.4" />
+                        </svg>
+                    </span>
+                    <span>Try another photo</span>
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const missions = @json($items),
+            base = @json($base),
+            csrf = document.querySelector('meta[name=csrf-token]')
+            .content; /*      * Image upload limits.      *      * 15 MB is intentionally generous for high-quality      * iPhone and other modern phone photos.      */
+        const MAX_IMAGE_SIZE = 15 * 1024 * 1024;
+        const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/heic', 'image/heif'];
+        const storage = {
+            get(key) {
+                try {
+                    return localStorage.getItem(key) || ''
+                } catch (e) {
+                    return ''
+                }
+            },
+            set(key, value) {
+                try {
+                    localStorage.setItem(key, value)
+                } catch (e) {}
+            },
+            remove(key) {
+                try {
+                    localStorage.removeItem(key)
+                } catch (e) {}
+            }
+        };
+        const state = {
+            name: storage.get('ispy_name'),
+            token: storage.get('ispy_token'),
+            completed: new Set(),
+            photos: [],
+            leaders: [],
+            active: null
+        };
+        const $ = id => document.getElementById(id);
+
+        function show(id) {
+            document.querySelectorAll('.screen').forEach(x => x.classList.remove('active'));
+            $(id).classList.add('active');
+            scrollTo(0, 0);
+        }
+
+        function makeToken() {
+            if (window.crypto && window.crypto.getRandomValues) {
+                const a = new Uint8Array(32);
+                window.crypto.getRandomValues(a);
+                return [...a].map(x => x.toString(16).padStart(2, '0')).join('')
+            }
+            return Array.from({
+                length: 64
+            }, () => Math.floor(Math.random() * 16).toString(16)).join('')
+        }
+
+        function render() {
+            const n = state.completed.size;
+            $('score').textContent = n;
+            $('progressBar').style.width = (n / missions.length * 100) + '%';
+            document.querySelectorAll('.mission').forEach(x => {
+                x.classList.toggle('done', state.completed.has(x.dataset.key));
+            });
+            $('photoCount').textContent = state.photos.length;
+            $('photoGrid').innerHTML = state.photos.map((p, i) =>
+                `<button class="thumb" type="button" data-photo="${i}" aria-label="Enlarge your capture">     ${       p.type==='video'         ? `<video src="${p.url}" muted preload="metadata"></video>`         : `<img src="${p.url}" alt="Your capture">`     }   </button>`
+            ).join('');
+            $('leaderboard').innerHTML = state.leaders.length ? state.leaders.map((l, i) =>
+                `<div class="leader${i === 0 ? ' leader-top' : ''}" data-rank="${i+1}">         <span>           ${String(i+1).padStart(2,'0')} &nbsp;           ${escapeHtml(l.guest_name)}           <small> · Agent ${escapeHtml(l.agent_code)}</small>           ${l.is_current?' (you)':''}         </span>         <b>${l.score}</b>       </div>`
+            ).join('') : '<p class="muted">Be the first agent on the board.</p>';
+            $('successLeaderboard').innerHTML = $('leaderboard').innerHTML;
+        }
+
+        function escapeHtml(s) {
+            const d = document.createElement('div');
+            d.textContent = s;
+            return d.innerHTML
+        }
+        async function refresh(photoId = null) {
+            if (!state.token) return null;
+
+            let statusUrl = base + '/mission/status?guest_token=' + encodeURIComponent(state.token);
+
+            if (photoId) {
+                statusUrl += '&photo_id=' + encodeURIComponent(photoId);
+            }
+
+            const r = await fetch(statusUrl, {
+                headers: {
+                    Accept: 'application/json'
+                }
+            });
+            if (!r.ok) return null;
+            const d = await r.json();
+            state.completed = new Set(d.completed || []);
+            state.photos = d.photos || [];
+            state.leaders = d.leaders || [];
+            render();
+            return d;
+        }
+
+        function agentCode() {
+            return state.token.slice(0, 4).toUpperCase()
+        }
+
+        function setAgentDetails() {
+            $('signedBy').textContent = state.name;
+            $('successName').textContent = state.name;
+            $('missionAgentNo').textContent = agentCode()
+        }
+
+        function begin() {
+            try {
+                state.name = $('guestName').value.trim();
+                if (!state.name) return;
+                state.token = state.token || makeToken();
+                storage.set('ispy_name', state.name);
+                storage.set('ispy_token', state.token);
+                setAgentDetails();
+                show('missions');
+                refresh();
+            } catch (error) {
+                $('startError').textContent = 'Could not start the mission. Please refresh and try again.';
+                console.error(error);
+            }
+        }
+        $('startForm').addEventListener('submit', e => {
+            e.preventDefault();
+            begin();
+        });
+        document.querySelectorAll('.mission').forEach(x => {
+            x.onclick = () => {
+                state.active = {
+                    key: x.dataset.key,
+                    label: x.dataset.label
+                }; /*              * Always completely reset the upload screen when              * starting a new challenge.              */
+                stopMissionScanner();
+                const visualArea = document.querySelector('.upload-visual-area');
+                if (visualArea) {
+                    visualArea.classList.remove('scanning');
+                }
+                $('sceneLabel').textContent = state.active.label;
+                $('file').value = '';
+                $('caption').value = '';
+                $('error').textContent =
+                    ''; /*              * Restore the normal upload area.              *              * The scanner replaces the contents of #selected              * while AI verification is running.              */
+                $('selected').innerHTML =
+                    ''; /*              * No file is selected after entering a new challenge,              * so Send must remain disabled until a valid file is chosen.              */
+                $('send').disabled = true;
+                $('send').textContent =
+                    'Send'; /*              * Remove the processing/loading state.              */
+                $('uploadForm').classList.remove(
+                    'loading'); /*              * Make sure the upload form itself is visible.              */
+                $('uploadForm').style.display =
+                    ''; /*              * Make sure the file chooser/drop zone is visible.              */
+                const drop = document.querySelector('.drop');
+                if (drop) {
+                    drop.style.display = '';
+                } /*              * Make sure the caption area is visible.              */
+                const caption = document.querySelector('.caption');
+                if (caption) {
+                    caption.style.display = '';
+                } /*              * Make sure the Send button is visible.              */
+                $('send').style.display = ''; /*              * Finally enter the upload screen.              */
+                show('upload');
+            };
+        });
+        $('back').onclick = () => show('missions');
+        $('file').onchange = e => {
+            const file = e.target.files[0];
+            if (!file) {
+                $('selected').textContent = '';
+                $('send').disabled = true;
+                return;
+            } /*          * Validate immediately when the guest selects the file.          *          * This gives the guest feedback before any upload          * or AI processing begins.          */
+            const validation = validateUploadFile(file);
+            if (!validation.valid) {
+                $('file').value = '';
+                $('selected').textContent = '';
+                $('error').textContent = validation.message;
+                $('send').disabled = true;
+                return;
+            }
+            $('error').textContent = '';
+            $('selected').textContent = file.name;
+            $('send').disabled = false;
+        }; /*      * Validate the selected image before uploading.      *      * This is intentionally client-side so the guest receives      * an immediate and friendly error for oversized files.      *      * The Laravel server should also enforce the same limit      * separately for security.      */
+        function validateUploadFile(file) {
+            if (!file) {
+                return {
+                    valid: false,
+                    message: 'Please select a photo or video first.'
+                };
+            }
+            const fileName = file.name.toLowerCase();
+            const mimeType = (file.type || '')
+                .toLowerCase(); /*          * VIDEO          *          * Keep the existing video upload behavior.          * Videos are not subjected to the 15 MB image limit here.          */
+            if (mimeType.startsWith('video/') || fileName.match(/\.(mp4|mov|webm|avi|m4v)$/i)) {
+                return {
+                    valid: true,
+                    type: 'video'
+                };
+            } /*          * IMAGE          *          * Supported high-quality phone image formats.          */
+            const imageExtensionAllowed = fileName.endsWith('.jpg') || fileName.endsWith('.jpeg') || fileName.endsWith(
+                '.png') || fileName.endsWith('.heic') || fileName.endsWith('.heif');
+            const imageMimeAllowed = ALLOWED_IMAGE_TYPES.includes(mimeType);
+            if (!imageMimeAllowed && !imageExtensionAllowed) {
+                return {
+                    valid: false,
+                    message: 'Please choose a JPG, JPEG, PNG, HEIC, HEIF photo, or a video.'
+                };
+            } /*          * 15 MB maximum applies to IMAGES.          *          * This is generous enough for high-quality          * iPhone and modern smartphone photos.          */
+            if (file.size > MAX_IMAGE_SIZE) {
+                const sizeMB = file.size / (1024 * 1024);
+                return {
+                    valid: false,
+                    message: `This photo is ${sizeMB.toFixed(1)} MB. ` + `The maximum photo size is 15 MB. ` +
+                        `Please choose a smaller photo.`
+                };
+            }
+            return {
+                valid: true,
+                type: 'image'
+            };
+        }
+
+        /*
+         * The upload endpoint returns the exact photo ID. Poll
+         * /mission/status with that ID so the backend returns the state of
+         * this exact upload, even if another guest uploads a photo at the
+         * same time.
+         */
+        async function waitForAnalysis(photoId, maxAttempts = 30) {
+            for (let attempt = 0; attempt < maxAttempts; attempt++) {
+                const data = await refresh(photoId);
+                if (data && data.latest_upload) {
+                    const latest = data
+                        .latest_upload; /*                  * The backend has already scoped this response to photoId.                  */
+                    if (Number(latest.id) === Number(photoId)) {
+                        if (latest.ai_status === 'completed') {
+                            return latest;
+                        }
+                        if (latest.ai_status === 'failed') {
+                            throw new Error(latest.error || 'The photo could not be analyzed. Please try again.');
+                        }
+                    }
+                } /*              * Wait one second before checking again.              */
+                await new Promise(resolve => setTimeout(resolve, 1000));
+            }
+            /*
+             * The upload itself already succeeded and is saved — only the
+             * AI verdict is late. Mark this distinctly so the caller can
+             * show a reassuring "still processing" state instead of a
+             * generic error, and avoid implying the guest should retry.
+             */
+            const timeoutError = new Error(
+                'Your photo was saved! It\'s taking a little longer than usual to verify — ' +
+                'no need to re-upload, just check your mission page again in a moment.'
+            );
+            timeoutError.isTimeout = true;
+            throw timeoutError;
+        } /*      * Display the mission scanner while AI is working.      */
+        function showProcessing() {
+            $('send').disabled = true;
+            $('send').innerHTML = '<span class="ai-spinner"></span> VERIFYING...';
+            $('send').setAttribute('aria-busy', 'true');
+            $('uploadForm').classList.add('loading');
+            $('error').textContent = '';
+
+            const overlay = $('missionScannerOverlay');
+            const progress = $('scanProgress');
+            if (progress) {
+                progress.innerHTML = Array.from({
+                    length: 20
+                }, () => '<i></i>').join('');
+            }
+
+            overlay.classList.add('open');
+            overlay.setAttribute('aria-hidden', 'false');
+            document.body.style.overflow = 'hidden';
+            startMissionScanner();
+        }
+
+        function hideProcessing() {
+            stopMissionScanner();
+            const hasFile = !!$('file').files[0];
+            $('send').disabled = !hasFile;
+            $('send').textContent = 'Send';
+            $('send').removeAttribute('aria-busy');
+            $('uploadForm').classList.remove('loading');
+
+            const overlay = $('missionScannerOverlay');
+            if (overlay) {
+                overlay.classList.remove('open');
+                overlay.setAttribute('aria-hidden', 'true');
+            }
+
+            if (!$('verificationOverlay').classList.contains('open')) {
+                document.body.style.overflow = '';
+            }
+        }
+
+        /* Hacker-style Matrix rain: one changing character per row, many independent columns. */
+        (function initMissionMatrixRain() {
+            const streams = document.querySelectorAll('.mission-matrix-stream');
+            if (!streams.length) return;
+
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%&*+=<>?/';
+            const rowCount = 28;
+
+            function randomChar() {
+                return chars[Math.floor(Math.random() * chars.length)];
+            }
+
+            streams.forEach((stream, columnIndex) => {
+                for (let i = 0; i < rowCount; i++) {
+                    const span = document.createElement('span');
+                    span.textContent = randomChar();
+                    stream.appendChild(span);
+                }
+
+                // Each column has its own character-refresh rhythm so the rain never looks static.
+                const refresh = () => {
+                    const rows = stream.querySelectorAll('span');
+                    const changes = Math.max(3, Math.floor(rows.length * 0.22));
+                    for (let i = 0; i < changes; i++) {
+                        const row = rows[Math.floor(Math.random() * rows.length)];
+                        row.textContent = randomChar();
+                    }
+                };
+
+                setInterval(refresh, 85 + (columnIndex % 5) * 24);
+            });
+        })();
+
+        let missionScannerTimer = null;
+        let missionScannerPercent = 0;
+
+        function startMissionScanner() {
+            stopMissionScanner();
+            missionScannerPercent = 0;
+
+            const stages = [{
+                    message: 'Initializing scan...',
+                    sub: 'Establishing visual analysis systems.'
+                },
+                {
+                    message: 'Scanning scene...',
+                    sub: 'Our agents are locating important details.'
+                },
+                {
+                    message: 'Detecting subjects...',
+                    sub: 'Identifying people, objects, and composition.'
+                },
+                {
+                    message: 'Analyzing scene...',
+                    sub: 'Our agents are reviewing the photo for important details.'
+                },
+                {
+                    message: 'Reading visual details...',
+                    sub: 'Cross-checking the scene against the mission objective.'
+                },
+                {
+                    message: 'Verifying mission...',
+                    sub: 'Checking the photo against the mission requirements.'
+                },
+                {
+                    message: 'Cross-checking evidence...',
+                    sub: 'Comparing detected details with the mission criteria.'
+                },
+                {
+                    message: 'Finalizing report...',
+                    sub: 'Preparing the final mission verification.'
+                }
+            ];
+
+            let stageIndex = 0;
+            const messageEl = $('scanMessage');
+            const subEl = $('scanSubMessage');
+            const progressEl = $('scanProgress');
+            const percentEl = $('scanPercent');
+            if (!messageEl || !subEl || !progressEl || !percentEl) return;
+
+            messageEl.textContent = stages[0].message;
+            subEl.textContent = stages[0].sub;
+            percentEl.textContent = '0%';
+
+            missionScannerTimer = setInterval(() => {
+                if (!messageEl || !subEl || !progressEl || !percentEl) {
+                    stopMissionScanner();
+                    return;
+                }
+
+                if (missionScannerPercent < 50) {
+                    missionScannerPercent += 8;
+                } else if (missionScannerPercent < 80) {
+                    missionScannerPercent += 5;
+                } else if (missionScannerPercent < 95) {
+                    missionScannerPercent += 2;
+                }
+
+                missionScannerPercent = Math.min(missionScannerPercent, 95);
+                const activeBlocks = Math.ceil((missionScannerPercent / 100) * 20);
+                progressEl.querySelectorAll('i').forEach((block, index) => {
+                    block.classList.toggle('active', index < activeBlocks);
+                });
+                percentEl.textContent = missionScannerPercent + '%';
+
+                stageIndex = (stageIndex + 1) % stages.length;
+                messageEl.textContent = stages[stageIndex].message;
+                subEl.textContent = stages[stageIndex].sub;
+            }, 500);
+        }
+
+        function stopMissionScanner() {
+            if (missionScannerTimer) {
+                clearInterval(missionScannerTimer);
+                missionScannerTimer = null;
+            }
+        }
+
+        $('uploadForm').addEventListener('submit', async e => {
+            e.preventDefault();
+            const file = $('file').files[0];
+            if (!file) {
+                $('send').disabled = true;
+                $('error').textContent = 'Please select a photo or video first.';
+                return;
+            } /* Never allow a second scanner/upload to start without a file. */
+            if ($('send').disabled) {
+                return;
+            } /*          * Validate BEFORE showing the scanner.          *          * This prevents an oversized image from ever entering          * the upload / n8n / OpenAI pipeline.          */
+            const validation = validateUploadFile(file);
+            if (!validation.valid) {
+                $('error').textContent = validation.message;
+                hideProcessing();
+                return;
+            }
+            showProcessing();
+            const fd = new FormData();
+            fd.append('files', file);
+            fd.append('name', state.name);
+            fd.append('guest_token', state.token);
+            fd.append('challenge_key', state.active.key);
+            fd.append('caption', $('caption').value);
+            try {
+                /*              * Step 1:              * Upload the photo.              */
+                const r = await fetch(base + '/upload', {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRF-TOKEN': csrf,
+                        Accept: 'application/json'
+                    },
+                    body: fd
+                });
+                const d = await r.json();
+                if (!r.ok) {
+                    throw new Error(d.message || 'Upload failed');
+                }
+                /*
+                 * The upload endpoint returns the exact database ID of the
+                 * photo that was just created. Keep that ID and use it for
+                 * the entire verification flow instead of guessing which
+                 * upload is the latest.
+                 */
+                const photoId = d.photo_id;
+
+                if (!photoId) {
+                    throw new Error('Upload succeeded, but the uploaded photo could not be identified.');
+                }
+
+                /*
+                 * Step 2:
+                 * Wait until AI finishes analyzing this exact photo.
+                 * waitForAnalysis() returns the exact analyzed photo record.
+                 */
+                const result = await waitForAnalysis(photoId);
+
+                /*
+                 * Step 3:
+                 * Refresh the mission UI state after verification, but do
+                 * not use "latest_upload" as the result of this upload.
+                 * The result above is tied to photoId.
+                 */
+                await refresh();
+
+                /*
+                 * IMPORTANT:
+                 * Only show the success screen if AI explicitly says
+                 * challenge_met === true.
+                 */
+                if (result.challenge_met === true) {
+                    /*
+                     * IMPORTANT:
+                     * The scanner overlay must be fully hidden before the
+                     * success-verification modal appears. stopMissionScanner()
+                     * only stops its timer; hideProcessing() removes the overlay.
+                     */
+                    hideProcessing();
+                    showVerificationSuccess();
+                } else {
+                    /*                  * The image was analyzed successfully,                  * but it did NOT satisfy the challenge.                  */
+                    hideProcessing();
+                    showFailedChallenge(result.challenge_reason);
+                }
+            } catch (err) {
+                console.error('Upload/AI processing error:', err);
+                hideProcessing();
+                if (err && err.isTimeout) {
+                    /*
+                     * The photo was saved and is still being checked in the
+                     * background — reuse the existing verification modal so
+                     * this feels like part of the normal flow, not a broken
+                     * app, and doesn't imply the guest needs to retry.
+                     */
+                    showFailedChallenge(err.message);
+                } else {
+                    $('error').textContent = (err && err.message) ||
+                        'Something went wrong while checking your photo. Please try again.';
+                }
+            }
+        });
+        /*
+         * Show the dedicated success-verification state after the AI confirms
+         * challenge_met === true. The success screen itself is delayed by 5 seconds.
+         */
+        let successVerificationTimer = null;
+
+        function initSuccessVerificationMatrix() {
+            const streams = document.querySelectorAll('.success-matrix-stream');
+            if (!streams.length) return;
+
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%&*+=<>?/';
+            const rowCount = 24;
+
+            streams.forEach((stream, columnIndex) => {
+                if (stream.childElementCount) return;
+
+                for (let i = 0; i < rowCount; i++) {
+                    const span = document.createElement('span');
+                    span.textContent = chars[Math.floor(Math.random() * chars.length)];
+                    span.style.opacity = (0.20 + Math.random() * 0.72).toFixed(2);
+                    stream.appendChild(span);
+                }
+
+                setInterval(() => {
+                    const rows = stream.querySelectorAll('span');
+                    const changes = Math.max(3, Math.floor(rows.length * .25));
+
+                    for (let i = 0; i < changes; i++) {
+                        rows[Math.floor(Math.random() * rows.length)].textContent =
+                            chars[Math.floor(Math.random() * chars.length)];
+                    }
+                }, 90 + (columnIndex % 5) * 24);
+            });
+        }
+
+        function showVerificationSuccess() {
+            const overlay = $('successVerificationOverlay');
+            if (!overlay) {
+                success();
+                return;
+            }
+
+            if (successVerificationTimer) {
+                clearTimeout(successVerificationTimer);
+                successVerificationTimer = null;
+            }
+
+            initSuccessVerificationMatrix();
+
+            const percent = $('successVerificationPercent');
+            if (percent) percent.textContent = '100%';
+
+            overlay.classList.add('open');
+            overlay.setAttribute('aria-hidden', 'false');
+            document.body.style.overflow = 'hidden';
+
+            /*
+             * Keep this state visible for exactly 5 seconds, then continue
+             * to the existing Scene Captured screen.
+             */
+            successVerificationTimer = setTimeout(() => {
+                successVerificationTimer = null;
+                closeSuccessVerification();
+                success();
+            }, 5000);
+        }
+
+        function closeSuccessVerification() {
+            if (successVerificationTimer) {
+                clearTimeout(successVerificationTimer);
+                successVerificationTimer = null;
+            }
+
+            const overlay = $('successVerificationOverlay');
+            if (overlay) {
+                overlay.classList.remove('open');
+                overlay.setAttribute('aria-hidden', 'true');
+            }
+
+            document.body.style.overflow = '';
+        }
+
+        /*      * Show a clear failure state instead of pretending      * that the challenge was completed.      */
+        function showFailedChallenge(reason) {
+            hideProcessing();
+            const overlay = $('verificationOverlay');
+            const reasonEl = $('verificationReason');
+            reasonEl.textContent = (typeof reason === 'string' && reason.trim()) ? reason.trim() :
+                'The photo does not appear to satisfy this challenge.'; /*          * Remove the old inline error.          */
+            $('error').textContent = ''; /*          * Show spy verification report.          */
+            overlay.classList.add('open');
+            overlay.setAttribute('aria-hidden',
+                'false'); /*          * Prevent the page behind the modal from scrolling.          */
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeVerificationModal() {
+            const overlay = $('verificationOverlay');
+            overlay.classList.remove('open');
+            overlay.setAttribute('aria-hidden', 'true');
+            document.body.style.overflow = ''; /*          * Reset uploader.          */
+            $('file').value = '';
+            $('selected').textContent = '';
+            $('caption').value = '';
+            $('error').textContent = '';
+            hideProcessing
+                (); /*          * Make sure Send is disabled because          * there is currently no photo selected.          */
+            $('send').disabled = true;
+            $('send').textContent = 'Send';
+            $('send').removeAttribute('aria-busy');
+        } /*      * TRY ANOTHER PHOTO      */
+        $('tryAnotherPhoto').onclick = () => {
+            closeVerificationModal();
+            show('upload');
+        }; /*      * X button      */
+        $('verificationClose').onclick = () => {
+            closeVerificationModal();
+        }; /*      * Clicking outside the modal also closes it.      */
+        $('verificationOverlay').addEventListener('click', e => {
+            if (e.target === $('verificationOverlay')) {
+                closeVerificationModal();
+            }
+        }); /*      * ESC closes the verification modal.      */
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') {
+                const overlay = $('verificationOverlay');
+                if (overlay.classList.contains('open')) {
+                    closeVerificationModal();
+                }
+            }
+        });
+
+        function success() {
+            const n = state.completed.size;
+            $('successScore').textContent = n;
+            $('rankScore').textContent = n;
+            $('remaining').innerHTML = missions.filter(x => !state.completed.has(x.key)).slice(0, 4).map(x =>
+                `<li>${escapeHtml(x.label)}</li>`).join('') || '<li>Mission complete — brilliant work!</li>';
+            $('steps').innerHTML = missions.map((x, i) =>
+                `<i class="${state.completed.has(x.key)?'on':''}">       ${state.completed.has(x.key)?'✓':''}     </i>     ${i<missions.length-1?'<b></b>':''}`
+            ).join('');
+            /* ---------------------------------------------------------
+               BIG SCENE CAPTURED CELEBRATION
+               120 falling pieces + 55-piece pop burst + 10 balloons.
+               --------------------------------------------------------- */
+            const confetti = $('confetti');
+            const rootStyles = getComputedStyle(document.documentElement);
+            const themePrimary = rootStyles.getPropertyValue('--theme-primary').trim() || '#6f7b48';
+            const themeAccent = rootStyles.getPropertyValue('--theme-accent').trim() || '#87b9e9';
+            const celebrationColors = [
+                themePrimary,
+                themeAccent,
+                '#ffffff',
+                themePrimary,
+                themeAccent
+            ];
+
+            let celebrationHtml = '';
+
+            for (let i = 0; i < 120; i++) {
+                const color = celebrationColors[i % celebrationColors.length];
+                const left = Math.random() * 100;
+                const delay = Math.random() * 2.2;
+                const duration = 3.2 + Math.random() * 2.2;
+                const drift = (Math.random() * 180 - 90).toFixed(0) + 'px';
+
+                celebrationHtml += `
+                    <i style="
+                        left:${left}%;
+                        animation-delay:${delay.toFixed(2)}s;
+                        animation-duration:${duration.toFixed(2)}s;
+                        --fall-drift:${drift};
+                        background:${color};
+                    "></i>`;
+            }
+
+            // Pop / cannon burst.
+            for (let i = 0; i < 55; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const distance = 90 + Math.random() * 260;
+                const burstX = Math.cos(angle) * distance;
+                const burstY = Math.sin(angle) * distance;
+                const rotation = Math.random() * 1080 - 540;
+                const delay = Math.random() * .16;
+                const color = celebrationColors[Math.floor(Math.random() * celebrationColors.length)];
+
+                celebrationHtml += `
+                    <span class="celebration-burst" style="
+                        --burst-x:${burstX.toFixed(0)}px;
+                        --burst-y:${burstY.toFixed(0)}px;
+                        --burst-r:${rotation.toFixed(0)}deg;
+                        animation-delay:${delay.toFixed(2)}s;
+                        background:${color};
+                    "></span>`;
+            }
+
+            // Floating balloons.
+            const balloonColors = ['#e7b4b4', '#87b9e9', '#d8be6d', '#8ed1b2', '#d98c9a'];
+            for (let i = 0; i < 10; i++) {
+                const left = 4 + Math.random() * 92;
+                const drift = (Math.random() * 90 - 45).toFixed(0) + 'px';
+                const duration = 6 + Math.random() * 3;
+                const delay = Math.random() * 1.4;
+                const color = balloonColors[i % balloonColors.length];
+
+                celebrationHtml += `
+                    <span class="celebration-balloon" style="
+                        left:${left.toFixed(1)}%;
+                        --balloon-drift:${drift};
+                        --balloon-duration:${duration.toFixed(2)}s;
+                        animation-delay:${delay.toFixed(2)}s;
+                        background:${color};
+                    "></span>`;
+            }
+
+            confetti.innerHTML = celebrationHtml;
+            setTimeout(() => {
+                confetti.innerHTML = '';
+            }, 9000);
+            show('success');
+        }
+        $('next').onclick = () => {
+            show('missions');
+        };
+        document.querySelectorAll('.toggle').forEach(x => {
+            x.onclick = () => {
+                $(x.dataset.target).classList.toggle('open');
+            }
+        });
+
+        function closeLightbox() {
+            $('lightbox').classList.remove('open');
+            $('lightbox').setAttribute('aria-hidden', 'true');
+            $('lightboxContent').innerHTML = ''
+        }
+        $('photoGrid').addEventListener('click', e => {
+            const button = e.target.closest('[data-photo]');
+            if (!button) return;
+            const photo = state.photos[Number(button.dataset.photo)];
+            if (!photo) return;
+            $('lightboxContent').innerHTML = photo.type === 'video' ?
+                `<video         class="lightbox-media"         src="${photo.url}"         controls         autoplay         playsinline       ></video>` :
+                `<img         class="lightbox-media"         src="${photo.url}"         alt="Enlarged capture"       >`;
+            $('lightbox').classList.add('open');
+            $('lightbox').setAttribute('aria-hidden', 'false');
+        });
+        $('lightboxClose').onclick = closeLightbox;
+        $('lightbox').addEventListener('click', e => {
+            if (e.target === $('lightbox')) {
+                closeLightbox();
+            }
+        });
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') {
+                closeLightbox();
+            }
+        });
+        $('agentNo').textContent = state.token ? agentCode() : 'NEW';
+        if (state.name && state.token) {
+            $('guestName').value = state.name;
+            setAgentDetails();
+            show('missions');
+            refresh();
+        }
+    </script>
+
+</body>
+
+</html>

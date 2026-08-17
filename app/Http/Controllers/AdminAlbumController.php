@@ -9,6 +9,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\URL;
 use Illuminate\View\View;
 
 class AdminAlbumController extends Controller
@@ -107,11 +108,8 @@ class AdminAlbumController extends Controller
      */
     private function buildFolders(Collection $photos, Collection $missionLabels): Collection
     {
-        /** @var \Illuminate\Filesystem\FilesystemAdapter $disk */
-        $disk = Storage::disk('public');
-
         return $photos
-            ->map(function (Photo $photo) use ($missionLabels, $disk) {
+            ->map(function (Photo $photo) use ($missionLabels) {
                 $countsTowardMission = $this->countsTowardChallenge($photo)
                     && $photo->challenge_key
                     && $missionLabels->has($photo->challenge_key);
@@ -122,7 +120,11 @@ class AdminAlbumController extends Controller
                     'challenge_label' => $countsTowardMission
                         ? $missionLabels->get($photo->challenge_key)
                         : 'Others',
-                    'url' => $disk->url($photo->disk_path),
+                    'url' => URL::temporarySignedRoute(
+                        'mission.photo',
+                        now()->addHours(2),
+                        ['photo' => $photo->id],
+                    ),
                     'type' => $photo->type,
                     'name' => $photo->guest_name,
                     'agent_code' => $photo->guest_token ? strtoupper(substr($photo->guest_token, 0, 4)) : 'LEGACY',

@@ -9,16 +9,23 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Playfair+Display:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
     <style>
+        :root {
+            --admin-primary: {{ $currentTheme['primary'] }};
+            --admin-accent: {{ $currentTheme['accent'] }};
+            --admin-background: {{ $currentTheme['background'] }};
+        }
+    </style>
+    <style>
         * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-        body { margin: 0; background: #f7f4f0; color: #28231f; font-family: 'DM Sans', sans-serif; }
+        body { margin: 0; background: color-mix(in srgb, var(--admin-background) 88%, var(--admin-primary) 12%); color: color-mix(in srgb, var(--admin-primary) 78%, #28231f); font-family: 'DM Sans', sans-serif; }
         .wrap { max-width: 1050px; margin: auto; padding: 55px 22px 90px; }
         h1 { font: 500 48px/1 'Playfair Display', serif; margin: 10px 0; }
         .muted { color: #8c837b; }
         .top { display: flex; justify-content: space-between; gap: 28px; align-items: flex-start; margin-bottom: 34px; }
         .actions { display: flex; align-items: center; gap: 9px; flex: none; }
-        .button, .admin-back { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; border: 1px solid #ddd4cc; background: white; color: #28231f; padding: 11px 18px; border-radius: 999px; cursor: pointer; text-decoration: none; white-space: nowrap; font-family: 'DM Sans', sans-serif; }
-        .button:hover, .admin-back:hover { border-color: #8c837b; }
-        .theme-panel { background: white; border: 1px solid #ece5db; border-radius: 18px; padding: 30px; box-shadow: 0 14px 35px rgba(54, 43, 36, .06); }
+        .button, .admin-back { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; border: 1px solid color-mix(in srgb, var(--admin-primary) 24%, transparent); background: color-mix(in srgb, var(--admin-background) 82%, white); color: color-mix(in srgb, var(--admin-primary) 82%, #28231f); padding: 11px 18px; border-radius: 999px; cursor: pointer; text-decoration: none; white-space: nowrap; font-family: 'DM Sans', sans-serif; }
+        .button:hover, .admin-back:hover { border-color: var(--admin-accent); }
+        .theme-panel { background: color-mix(in srgb, var(--admin-background) 72%, white); border: 1px solid color-mix(in srgb, var(--admin-primary) 20%, transparent); border-radius: 18px; padding: 30px; box-shadow: 0 14px 35px color-mix(in srgb, var(--admin-primary) 10%, transparent); }
         .theme-panel-header { display: flex; justify-content: space-between; gap: 24px; align-items: flex-start; padding-bottom: 24px; border-bottom: 1px solid #eee8e2; }
         .theme-panel h2 { font: 500 26px/1 'Playfair Display', serif; margin: 0 0 8px; }
         .theme-panel .muted { margin: 0; line-height: 1.6; }
@@ -38,8 +45,8 @@
         .theme-field input[type="color"] { width: 100%; height: 52px; padding: 4px; border: 1px solid #ddd4cc; border-radius: 10px; cursor: pointer; background: none; }
         .theme-field input[type="text"] { width: 100%; border: 1px solid #ddd4cc; border-radius: 10px; padding: 14px 12px; font-family: 'DM Sans', sans-serif; }
         .theme-field-name { grid-column: span 2; }
-        .theme-save { align-self: end; width: 100%; border-color: #28231f; background: #28231f; color: white; }
-        .theme-save:hover { border-color: #171411; background: #171411; }
+        .theme-save { align-self: end; width: 100%; border-color: var(--admin-primary); background: var(--admin-primary); color: var(--admin-background); }
+        .theme-save:hover { border-color: var(--admin-accent); background: color-mix(in srgb, var(--admin-primary) 82%, var(--admin-accent)); }
         .theme-preview { display: flex; align-items: center; gap: 14px; margin-top: 22px; padding: 14px; border-radius: 12px; background: #f7f4f0; }
         .theme-preview-label { margin-right: auto; font-size: 13px; color: #6f6761; }
         .theme-preview-swatch { width: 54px; height: 42px; border-radius: 10px; border: 1px solid rgba(0, 0, 0, .08); }

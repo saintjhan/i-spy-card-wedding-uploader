@@ -21,6 +21,12 @@ class AdminAlbumController extends Controller
         'Terracotta' => ['primary' => '#a4552f', 'accent' => '#d8be6d', 'background' => '#fbf3ea'],
         'Navy & Gold' => ['primary' => '#1f2a44', 'accent' => '#c9a24b', 'background' => '#f7f6f2'],
         'Classic Black & White' => ['primary' => '#1a1a1a', 'accent' => '#8a8a8a', 'background' => '#ffffff'],
+        'Champagne & Ivory' => ['primary' => '#8a6a45', 'accent' => '#d6b56d', 'background' => '#fffaf0'],
+        'Lavender & Pearl' => ['primary' => '#665477', 'accent' => '#c9b6d8', 'background' => '#fbf8fc'],
+        'Rosewood & Cream' => ['primary' => '#7d3f4a', 'accent' => '#d8a0a0', 'background' => '#fff8f5'],
+        'Olive & Linen' => ['primary' => '#596044', 'accent' => '#c5ad7a', 'background' => '#f8f5ec'],
+        'Coastal Blue' => ['primary' => '#3f6673', 'accent' => '#9bc6ca', 'background' => '#f2f9f8'],
+        'Plum & Blush' => ['primary' => '#653b58', 'accent' => '#d9a9b8', 'background' => '#fcf5f8'],
     ];
 
     public function index(Request $request): View
@@ -31,10 +37,9 @@ class AdminAlbumController extends Controller
 
         $folders = collect();
         $totalPhotos = 0;
-        $currentTheme = null;
+        $currentTheme = WeddingSetting::current()->toThemeArray();
 
         if ($authorized) {
-            $currentTheme = WeddingSetting::current()->toThemeArray();
             // Mission key => label, so folders can show the human-readable
             // challenge title instead of the raw challenge_key slug.
             $missionLabels = collect($weddingData['scavenger_hunt']['items'] ?? [])

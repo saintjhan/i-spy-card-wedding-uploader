@@ -21,7 +21,15 @@
         integrity="sha512-QeR2VH+lsBE5LSAe1Q5EnTBbe7XTBubt8dG93Y7gidSgdMCr8nVqKcfKAMyN96SV8KDbZVTDXChatu5G2KQGzg=="
         crossorigin="anonymous" referrerpolicy="no-referrer">
 
+    @php($adminTheme = $currentTheme ?? ['primary' => '#6f7b48', 'accent' => '#87b9e9', 'background' => '#faf8f5'])
+
     <style>
+        :root {
+            --admin-primary: {{ $adminTheme['primary'] }};
+            --admin-accent: {{ $adminTheme['accent'] }};
+            --admin-background: {{ $adminTheme['background'] }};
+        }
+
         * {
             box-sizing: border-box;
             -webkit-tap-highlight-color: transparent;
@@ -29,8 +37,8 @@
 
         body {
             margin: 0;
-            background: #f7f4f0;
-            color: #28231f;
+            background: color-mix(in srgb, var(--admin-background) 88%, var(--admin-primary) 12%);
+            color: color-mix(in srgb, var(--admin-primary) 78%, #28231f);
             font-family: 'DM Sans', sans-serif;
         }
 
@@ -107,9 +115,9 @@
             align-items: center;
             justify-content: center;
             min-height: 44px;
-            border: 1px solid #ddd4cc;
-            background: white;
-            color: #28231f;
+            border: 1px solid color-mix(in srgb, var(--admin-primary) 24%, transparent);
+            background: color-mix(in srgb, var(--admin-background) 82%, white);
+            color: color-mix(in srgb, var(--admin-primary) 82%, #28231f);
             padding: 11px 18px;
             border-radius: 999px;
             cursor: pointer;
@@ -119,7 +127,7 @@
         }
 
         .button:hover {
-            border-color: #8c837b;
+            border-color: var(--admin-accent);
         }
 
 

@@ -1527,6 +1527,9 @@ h2 {
   display: grid;
   place-items: center;
   font-size: 10px;
+  z-index: 3;
+  background: var(--theme-background);
+  color: var(--theme-primary);
 }
 
 .done .done-dot {

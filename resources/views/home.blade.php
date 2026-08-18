@@ -28,29 +28,143 @@
             --theme-background: {{ $themeBackground }};
         }
 
+        .mission {
+            overflow: hidden;
+            border: 1px solid color-mix(in srgb, var(--theme-primary) 20%, var(--theme-background));
+            border-radius: 20px;
+            background:
+                linear-gradient(135deg, color-mix(in srgb, var(--theme-background) 94%, white), var(--theme-background));
+            box-shadow: 0 10px 22px color-mix(in srgb, var(--theme-primary) 10%, transparent), inset 0 0 0 1px rgba(255, 255, 255, .5);
+            transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+        }
+
+        .mission::before {
+            content: '✦';
+            position: absolute;
+            top: 12px;
+            right: 14px;
+            color: color-mix(in srgb, var(--theme-accent) 78%, var(--theme-primary));
+            font-size: 15px;
+        }
+
+        .mission::after {
+            content: '';
+            position: absolute;
+            right: -54px;
+            bottom: -54px;
+            width: 90px;
+            height: 90px;
+            border: 1px solid color-mix(in srgb, var(--theme-accent) 24%, transparent);
+            border-radius: 50%;
+        }
+
+        .mission:hover,
+        .mission:focus-visible {
+            transform: translateY(-3px);
+            border-color: color-mix(in srgb, var(--theme-primary) 45%, transparent);
+            box-shadow: 0 16px 28px color-mix(in srgb, var(--theme-primary) 16%, transparent), inset 0 0 0 1px rgba(255, 255, 255, .65);
+        }
+
+        .mission .number {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 38px;
+            height: 38px;
+            border: 1px solid color-mix(in srgb, var(--theme-accent) 35%, transparent);
+            border-radius: 50%;
+            background: color-mix(in srgb, var(--theme-accent) 13%, var(--theme-background));
+            color: color-mix(in srgb, var(--theme-primary) 78%, #59412f);
+            font-size: 18px;
+        }
+
+        .mission p {
+            position: relative;
+            z-index: 1;
+            margin: 18px 0 13px;
+            color: color-mix(in srgb, var(--theme-primary) 76%, #3d332b);
+            font-size: 17px;
+        }
+
+        .mission .capture {
+            position: relative;
+            z-index: 1;
+            color: color-mix(in srgb, var(--theme-primary) 62%, var(--theme-accent));
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+        }
+
+        .mission.done {
+            border-color: color-mix(in srgb, var(--theme-primary) 40%, transparent);
+            background: linear-gradient(135deg, color-mix(in srgb, var(--theme-primary) 14%, var(--theme-background)), var(--theme-background));
+        }
+
+        .mission.done .number {
+            background: var(--theme-primary);
+            border-color: var(--theme-primary);
+            color: var(--theme-background);
+        }
+
         #leaderboard,
         #successLeaderboard {
+            position: relative;
             margin-top: 18px;
-            padding: 16px 16px 10px;
-            border-radius: 18px;
-            border: 1px solid rgba(120, 134, 92, .18);
-            background: linear-gradient(180deg, rgba(255, 255, 255, .96), rgba(250, 248, 243, .96));
-            box-shadow: 0 10px 24px rgba(67, 52, 30, .08);
+            padding: 36px 12px 12px;
+            border: 1px solid color-mix(in srgb, var(--theme-primary) 28%, transparent);
+            border-radius: 24px;
+            background:
+                radial-gradient(circle at 8% 0%, color-mix(in srgb, var(--theme-accent) 18%, transparent), transparent 28%),
+                radial-gradient(circle at 92% 100%, color-mix(in srgb, var(--theme-primary) 12%, transparent), transparent 30%),
+                linear-gradient(145deg, color-mix(in srgb, var(--theme-background) 96%, white), var(--theme-background));
+            box-shadow: 0 16px 32px rgba(67, 52, 30, .10), inset 0 0 0 5px rgba(255, 255, 255, .42);
+        }
+
+        #leaderboard::before,
+        #successLeaderboard::before {
+            content: '✦  Celebration leaderboard  ✦';
+            position: absolute;
+            top: 12px;
+            left: 0;
+            width: 100%;
+            color: color-mix(in srgb, var(--theme-primary) 72%, #806040);
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 18px;
+            font-style: italic;
+            letter-spacing: .04em;
+            text-align: center;
+        }
+
+        #leaderboard::after,
+        #successLeaderboard::after {
+            content: '';
+            position: absolute;
+            top: 36px;
+            left: 18%;
+            right: 18%;
+            border-top: 1px solid color-mix(in srgb, var(--theme-primary) 22%, transparent);
         }
 
         #leaderboard .leader,
         #successLeaderboard .leader {
             display: flex;
-            align-items: baseline;
+            align-items: center;
             justify-content: space-between;
             gap: 14px;
-            padding: 14px 4px;
-            border-bottom: 1px solid rgba(120, 134, 92, .10);
+            padding: 11px 10px;
+            border-bottom: 1px solid color-mix(in srgb, var(--theme-primary) 16%, transparent);
             font-family: 'DM Sans', sans-serif;
-            border-left: 4px solid transparent;
-            padding-left: 12px;
-            border-radius: 12px;
-            margin-bottom: 2px;
+            border-radius: 14px;
+            margin-bottom: 4px;
+            color: color-mix(in srgb, var(--theme-primary) 72%, #332b25);
+            transition: transform .18s ease, box-shadow .18s ease;
+        }
+
+        #leaderboard .leader:hover,
+        #successLeaderboard .leader:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 14px rgba(67, 52, 30, .08);
         }
 
         #leaderboard .leader:last-child,
@@ -60,57 +174,95 @@
 
         #leaderboard .leader-top,
         #successLeaderboard .leader-top {
-            color: #b88916;
+            color: color-mix(in srgb, var(--theme-primary) 68%, #60451f);
             font-weight: 600;
-            background: linear-gradient(90deg, rgba(255, 215, 112, .18), rgba(255, 248, 220, .52));
-            border-left-color: #c89b2c;
-            box-shadow: inset 0 0 0 1px rgba(200, 155, 44, .10);
+            background: linear-gradient(90deg, color-mix(in srgb, var(--theme-accent) 30%, transparent), color-mix(in srgb, var(--theme-background) 76%, white));
+            box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--theme-accent) 24%, transparent), 0 5px 14px color-mix(in srgb, var(--theme-accent) 14%, transparent);
         }
 
         #leaderboard .leader[data-rank="2"],
         #successLeaderboard .leader[data-rank="2"] {
-            background: rgba(120, 134, 92, .04);
-            border-left-color: rgba(167, 167, 167, .85);
+            background: color-mix(in srgb, var(--theme-primary) 10%, transparent);
         }
 
         #leaderboard .leader[data-rank="3"],
         #successLeaderboard .leader[data-rank="3"] {
-            background: rgba(120, 134, 92, .03);
-            border-left-color: rgba(178, 115, 51, .82);
+            background: color-mix(in srgb, var(--theme-accent) 12%, transparent);
+        }
+
+        #leaderboard .leader-current,
+        #successLeaderboard .leader-current {
+            outline: 1px dashed color-mix(in srgb, var(--theme-primary) 52%, transparent);
+            outline-offset: -3px;
         }
 
         #leaderboard .leader span,
         #successLeaderboard .leader span {
             display: inline-flex;
             align-items: baseline;
-            gap: 6px;
+            gap: 7px;
+            min-width: 0;
+            line-height: 1.25;
+        }
+
+        #leaderboard .leader span:first-child,
+        #successLeaderboard .leader span:first-child {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        #leaderboard .leader strong,
+        #successLeaderboard .leader strong {
+            color: color-mix(in srgb, var(--theme-primary) 72%, #806040);
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 17px;
+            font-weight: 600;
         }
 
         #leaderboard .leader small,
         #successLeaderboard .leader small {
-            color: #8c837b;
+            color: color-mix(in srgb, var(--theme-primary) 52%, #9b8d7e);
             font-size: 12px;
         }
 
         #leaderboard .leader b,
         #successLeaderboard .leader b {
-            font-size: 18px;
+            min-width: 42px;
+            padding: 6px 8px;
+            border-radius: 999px;
+            background: color-mix(in srgb, var(--theme-primary) 13%, transparent);
+            color: color-mix(in srgb, var(--theme-primary) 78%, #4d5b37);
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 19px;
             line-height: 1;
+            text-align: center;
         }
 
         #leaderboard .leader[data-rank="1"] b,
         #successLeaderboard .leader[data-rank="1"] b {
-            color: #b88916;
+            color: color-mix(in srgb, var(--theme-accent) 78%, #8b6418);
+            background: color-mix(in srgb, var(--theme-accent) 22%, transparent);
         }
 
         #leaderboard .leader[data-rank="2"] b,
         #successLeaderboard .leader[data-rank="2"] b {
-            color: #7f7f7f;
+            color: color-mix(in srgb, var(--theme-primary) 48%, #737a76);
+            background: color-mix(in srgb, var(--theme-primary) 10%, transparent);
         }
 
         #leaderboard .leader[data-rank="3"] b,
         #successLeaderboard .leader[data-rank="3"] b {
-            color: #a56a2a;
+            color: color-mix(in srgb, var(--theme-accent) 62%, #8b5a2b);
+            background: color-mix(in srgb, var(--theme-accent) 16%, transparent);
+        }
+
+        #leaderboard .leader span em,
+        #successLeaderboard .leader span em {
+            color: color-mix(in srgb, var(--theme-primary) 72%, #806040);
+            font-size: 11px;
+            font-style: normal;
+            letter-spacing: .04em;
         }
 
         .celebration-burst,
@@ -444,7 +596,7 @@
                 `<button class="thumb" type="button" data-photo="${i}" aria-label="Enlarge your capture">     ${       p.type==='video'         ? `<video src="${p.url}" muted preload="metadata"></video>`         : `<img src="${p.url}" alt="Your capture">`     }   </button>`
             ).join('');
             $('leaderboard').innerHTML = state.leaders.length ? state.leaders.map((l, i) =>
-                `<div class="leader${i === 0 ? ' leader-top' : ''}" data-rank="${i+1}">         <span>           ${String(i+1).padStart(2,'0')} &nbsp;           ${escapeHtml(l.guest_name)}           <small> · Agent ${escapeHtml(l.agent_code)}</small>           ${l.is_current?' (you)':''}         </span>         <b>${l.score}</b>       </div>`
+                `<div class="leader${i === 0 ? ' leader-top' : ''}${l.is_current ? ' leader-current' : ''}" data-rank="${i+1}">         <span><strong>${String(i+1).padStart(2,'0')}</strong>           ${escapeHtml(l.guest_name)}           <small> · Agent ${escapeHtml(l.agent_code)}</small>           ${l.is_current ? '<em>· you</em>' : ''}         </span>         <b>${l.score}</b>       </div>`
             ).join('') : '<p class="muted">Be the first agent on the board.</p>';
             $('successLeaderboard').innerHTML = $('leaderboard').innerHTML;
         }

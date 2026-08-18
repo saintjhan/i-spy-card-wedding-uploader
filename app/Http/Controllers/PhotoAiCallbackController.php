@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\PhotoAiAnalysis;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class PhotoAiCallbackController extends Controller
 {
@@ -65,6 +66,10 @@ class PhotoAiCallbackController extends Controller
             'processed_at' => now(),
             'error' => null,
         ]);
+
+        if ($analysis->photo->isVideo()) {
+            Storage::disk('public')->deleteDirectory('savedimages/frames/'.$analysis->photo_id);
+        }
 
         return response()->json([
             'status' => 'success',

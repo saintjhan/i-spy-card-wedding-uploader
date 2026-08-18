@@ -6,6 +6,7 @@ use App\Models\Photo;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Storage;
 use Throwable;
 
 class AnalyzePhotoWithN8nJob implements ShouldQueue
@@ -27,8 +28,7 @@ class AnalyzePhotoWithN8nJob implements ShouldQueue
      */
     public function __construct(
         public int $photoId
-    ) {
-    }
+    ) {}
 
     /**
      * Execute the job.
@@ -69,18 +69,35 @@ class AnalyzePhotoWithN8nJob implements ShouldQueue
             return;
         }
 
+        $payload = [
+            'photo_id' => $photo->id,
+            'wedding_slug' => $photo->wedding_slug,
+            'challenge_key' => $photo->challenge_key,
+            'media_type' => $photo->type,
+            'media_url' => $this->mediaUrl($photo),
+        ];
+
+        if ($photo->isVideo()) {
+            $frameUrls = $this->frameUrls($photo);
+
+            if ($frameUrls === []) {
+                $analysis->update([
+                    'status' => 'failed',
+                    'error' => 'No video frames were available to analyze.',
+                ]);
+
+                return;
+            }
+
+            $payload['frame_urls'] = $frameUrls;
+        }
+
         $response = Http::timeout(30)
             ->withHeaders([
                 'X-AI-Webhook-Secret' => $secret,
                 'Accept' => 'application/json',
             ])
-            ->post($webhookUrl, [
-                'photo_id' => $photo->id,
-                'wedding_slug' => $photo->wedding_slug,
-                'challenge_key' => $photo->challenge_key,
-                'media_type' => $photo->type,
-                'media_url' => $this->mediaUrl($photo),
-            ]);
+            ->post($webhookUrl, $payload);
 
         if ($response->failed()) {
             throw new \RuntimeException(
@@ -95,6 +112,23 @@ class AnalyzePhotoWithN8nJob implements ShouldQueue
     protected function mediaUrl(Photo $photo): string
     {
         return asset('storage/'.$photo->disk_path);
+    }
+
+    /**
+     * Build sorted URLs for the video's extracted frames.
+     */
+    protected function frameUrls(Photo $photo): array
+    {
+        $directory = 'savedimages/frames/'.$photo->id;
+        $files = Storage::disk('public')->files($directory);
+
+        sort($files);
+
+        return collect($files)
+            ->filter(fn (string $file): bool => str_ends_with(strtolower($file), '.jpg'))
+            ->map(fn (string $file): string => asset('storage/'.$file))
+            ->values()
+            ->all();
     }
 
     /**

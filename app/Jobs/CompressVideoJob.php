@@ -78,6 +78,12 @@ class CompressVideoJob implements ShouldQueue
                 'converted' => true,
             ]);
 
+            $this->extractFrames($disk->path('savedimages/'.$fallbackName));
+
+            if (config('ai.enabled')) {
+                AnalyzePhotoWithN8nJob::dispatch($this->photo->id);
+            }
+
             return;
         }
 
@@ -87,6 +93,8 @@ class CompressVideoJob implements ShouldQueue
             'converted' => true,
         ]);
 
+        $this->extractFrames($outputPath);
+
         // Match the original handbrake.sh behaviour: once compressed, move
         // the untouched original out of original_videos/ into a backup
         // folder rather than leaving it there indefinitely.
@@ -95,5 +103,41 @@ class CompressVideoJob implements ShouldQueue
             $this->photo->original_video_path,
             'original_backups/'.basename($this->photo->original_video_path)
         );
+
+        if (config('ai.enabled')) {
+            AnalyzePhotoWithN8nJob::dispatch($this->photo->id);
+        }
+    }
+
+    /**
+     * Extract still frames for video analysis.
+     */
+    protected function extractFrames(string $videoPath): void
+    {
+        if (! config('ai.enabled')) {
+            return;
+        }
+
+        $disk = Storage::disk('public');
+        $frameDirectory = 'savedimages/frames/'.$this->photo->id;
+        $disk->makeDirectory($frameDirectory);
+        $outputPattern = $disk->path($frameDirectory.'/frame_%02d.jpg');
+        $ffmpeg = config('wedding.ffmpeg_binary', 'ffmpeg');
+
+        $result = Process::timeout($this->timeout)->run([
+            $ffmpeg,
+            '-y',
+            '-i', $videoPath,
+            '-vf', 'fps=1/2',
+            '-frames:v', '5',
+            '-q:v', '4',
+            $outputPattern,
+        ]);
+
+        if ($result->failed()) {
+            Log::warning('Video frame extraction failed for photo #'.$this->photo->id, [
+                'error' => $result->errorOutput(),
+            ]);
+        }
     }
 }

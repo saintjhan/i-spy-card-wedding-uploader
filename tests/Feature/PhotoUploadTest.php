@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Jobs\CompressVideoJob;
 use App\Models\Photo;
+use App\Models\PhotoAiAnalysis;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Bus;
@@ -13,6 +14,13 @@ use Tests\TestCase;
 class PhotoUploadTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        config(['ai.enabled' => false]);
+    }
 
     public function test_home_page_loads(): void
     {
@@ -75,6 +83,38 @@ class PhotoUploadTest extends TestCase
 
         // Not converted yet, so it should not show up in the gallery feed.
         $this->getJson('/mission/status?guest_token='.str_repeat('b', 64))->assertJsonMissing(['challenge' => 'three-generations']);
+    }
+
+    public function test_video_only_counts_after_ai_verification_completes(): void
+    {
+        $token = str_repeat('v', 64);
+        $photo = Photo::create([
+            'wedding_slug' => 'default',
+            'guest_name' => 'Video Guest',
+            'guest_token' => $token,
+            'challenge_key' => 'three-generations',
+            'disk_path' => 'savedimages/video.mp4',
+            'extension' => 'mp4',
+            'type' => 'video',
+            'icon' => 'fa-solid fa-user',
+            'converted' => true,
+        ]);
+
+        $photo->aiAnalysis()->create(['status' => 'processing']);
+
+        $this->getJson('/mission/status?guest_token='.$token.'&photo_id='.$photo->id)
+            ->assertOk()
+            ->assertJsonPath('completed', []);
+
+        PhotoAiAnalysis::query()->where('photo_id', $photo->id)->update([
+            'status' => 'completed',
+            'safety_status' => 'safe',
+            'challenge_met' => true,
+        ]);
+
+        $this->getJson('/mission/status?guest_token='.$token.'&photo_id='.$photo->id)
+            ->assertOk()
+            ->assertJsonFragment(['challenge' => 'three-generations']);
     }
 
     public function test_invalid_file_extension_is_rejected(): void

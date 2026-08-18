@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Photo;
+use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -30,11 +31,8 @@ class MissionController extends Controller
          *
          * 1. The upload belongs to this guest.
          * 2. The file is actually available.
-         * 3. Videos are considered complete immediately because the
-         *    current AI pipeline analyzes images only.
-         *
-         * Images must have a completed AI analysis and pass all
-         * required AI checks, including challenge_met = true.
+         * 3. The media must have a completed AI analysis and pass the
+         *    required AI checks, including challenge_met = true.
          */
         $own = Photo::query()
             ->where('wedding_slug', 'default')
@@ -42,28 +40,14 @@ class MissionController extends Controller
             ->whereNotNull('disk_path')
             ->where('converted', true)
             ->where(function ($query) {
-                $query
-                    /*
-                     * Videos don't currently go through AI analysis.
-                     */
-                    ->where('type', 'video')
-
-                    /*
-                     * Images must pass AI.
-                     */
-                    ->orWhere(function ($query) {
-                        $query
-                            ->where('type', 'image')
-                            ->whereHas('aiAnalysis', function ($ai) {
-                                // Only challenge_met and safety_status gate
-                                // completion — quality signals are recorded
-                                // but no longer block, see PhotoUploadController.
-                                $ai
-                                    ->where('status', 'completed')
-                                    ->where('safety_status', 'safe')
-                                    ->where('challenge_met', true);
-                            });
-                    });
+                $query->whereHas('aiAnalysis', function ($ai) {
+                    // Only challenge_met and safety_status gate completion.
+                    // Quality signals are recorded but do not block scoring.
+                    $ai
+                        ->where('status', 'completed')
+                        ->where('safety_status', 'safe')
+                        ->where('challenge_met', true);
+                });
             })
             ->latest()
             ->get();
@@ -77,22 +61,14 @@ class MissionController extends Controller
             ->whereNotNull('disk_path')
             ->where('converted', true)
             ->where(function ($query) {
-                $query
-                    ->where('type', 'video')
-
-                    ->orWhere(function ($query) {
-                        $query
-                            ->where('type', 'image')
-                            ->whereHas('aiAnalysis', function ($ai) {
-                                // Only challenge_met and safety_status gate
-                                // completion — quality signals are recorded
-                                // but no longer block, see PhotoUploadController.
-                                $ai
-                                    ->where('status', 'completed')
-                                    ->where('safety_status', 'safe')
-                                    ->where('challenge_met', true);
-                            });
-                    });
+                $query->whereHas('aiAnalysis', function ($ai) {
+                    // Only challenge_met and safety_status gate completion.
+                    // Quality signals are recorded but do not block scoring.
+                    $ai
+                        ->where('status', 'completed')
+                        ->where('safety_status', 'safe')
+                        ->where('challenge_met', true);
+                });
             })
             ->selectRaw(
                 'guest_token, guest_name, COUNT(DISTINCT challenge_key) as score'
@@ -169,13 +145,9 @@ class MissionController extends Controller
                 'challenge' => $latestPhoto->challenge_key,
                 'type' => $latestPhoto->type,
 
-                'ai_status' => $latestPhoto->type === 'video'
-                    ? 'completed'
-                    : ($latestAnalysis?->status ?? 'pending'),
+                'ai_status' => $latestAnalysis?->status ?? 'pending',
 
-                'challenge_met' => $latestPhoto->type === 'video'
-                    ? true
-                    : $latestAnalysis?->challenge_met,
+                'challenge_met' => $latestAnalysis?->challenge_met,
 
                 'challenge_reason' => $latestAnalysis?->challenge_reason,
 
@@ -252,7 +224,7 @@ class MissionController extends Controller
         /*
          * Resolve the physical file path on the public disk.
          */
-        /** @var \Illuminate\Filesystem\FilesystemAdapter $disk */
+        /** @var FilesystemAdapter $disk */
         $disk = Storage::disk('public');
 
         abort_unless(
@@ -282,11 +254,9 @@ class MissionController extends Controller
             [
                 'Content-Type' => $mime,
 
-                'Cache-Control' =>
-                    'private, max-age=3600',
+                'Cache-Control' => 'private, max-age=3600',
 
-                'X-Content-Type-Options' =>
-                    'nosniff',
+                'X-Content-Type-Options' => 'nosniff',
             ]
         );
     }

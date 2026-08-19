@@ -283,10 +283,10 @@
         .folder-caption {
             display: block;
             font-style: italic;
-            font-size: 13px;
+            font-size: 12px;
             color: #6f6761;
             line-height: 1.3;
-            margin-bottom: 8px;
+            margin-top: 8px;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
@@ -311,7 +311,7 @@
 
         .folder-by {
             display: block;
-            margin-top: 9px;
+            margin-top: 6px;
             font-size: 11px;
             font-weight: 600;
             letter-spacing: .04em;
@@ -760,11 +760,13 @@
 
                 folderGrid.innerHTML = folders.map((folder, index) => `
                     <button class="folder-card" type="button" data-folder="${index}">
-                        <span class="folder-caption" title="${escapeHtml(folder.label)}">${escapeHtml(truncateLabel(folder.label))}</span>
+                        
                         <div class="folder-thumb">
                             ${mediaMarkup(folder.thumbnail)}
                         </div>
+                        <span class="folder-caption" title="${escapeHtml(folder.label)}">${escapeHtml(truncateLabel(folder.label))}</span>
                         <span class="folder-by">BY ${escapeHtml(folder.thumbnail.name)}</span>
+                        
                     </button>
                 `).join('');
             }

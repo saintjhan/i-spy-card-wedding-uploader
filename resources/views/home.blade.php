@@ -20,6 +20,9 @@
     <link
         href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Playfair+Display:ital,wght@0,500;1,500&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Great+Vibes&family=Montserrat:wght@400;500;600;700&display=swap"
         rel="stylesheet">
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+        referrerpolicy="no-referrer">
     <link rel="stylesheet" href="{{ asset('css/wedding-theme.css') }}">
     <style>
         :root {
@@ -125,7 +128,7 @@
         #successLeaderboard::before {
             content: '✦  Celebration leaderboard  ✦';
             position: absolute;
-            top: 12px;
+            top: 6px;
             left: 0;
             width: 100%;
             color: color-mix(in srgb, var(--theme-primary) 72%, #806040);
@@ -143,7 +146,6 @@
             top: 36px;
             left: 18%;
             right: 18%;
-            border-top: 1px solid color-mix(in srgb, var(--theme-primary) 22%, transparent);
         }
 
         #leaderboard .leader,
@@ -152,7 +154,7 @@
             align-items: center;
             justify-content: space-between;
             gap: 14px;
-            padding: 11px 10px;
+            padding: 6px 10px;
             border-bottom: 1px solid color-mix(in srgb, var(--theme-primary) 16%, transparent);
             font-family: 'DM Sans', sans-serif;
             border-radius: 14px;
@@ -344,6 +346,204 @@
             transform: translateX(-50%);
         }
 
+        .success {
+            padding: 18px 14px 34px;
+            text-align: center;
+            background:
+                radial-gradient(circle at top, rgba(223, 205, 160, .18), transparent 34%),
+                linear-gradient(180deg, color-mix(in srgb, var(--theme-background) 96%, white), var(--theme-background));
+        }
+
+        .success-hero {
+            position: relative;
+            padding: 6px 4px 10px;
+            margin-bottom: 10px;
+        }
+
+        .success-crest {
+            width: 58px;
+            height: 58px;
+            margin: 0 auto 10px;
+            border-radius: 50%;
+            border-style: double;
+            display: grid;
+            place-items: center;
+            color: color-mix(in srgb, var(--theme-background) 92%, white);
+            background:
+                radial-gradient(circle at 32% 30%, rgba(255, 255, 255, .16), transparent 40%),
+                linear-gradient(180deg, color-mix(in srgb, var(--theme-primary) 82%, #1f2411), var(--theme-primary));
+            box-shadow:
+                0 10px 18px rgba(0, 0, 0, .08),
+                inset 0 0 0 2px rgba(255, 255, 255, .18);
+        }
+
+        .success-crest i,
+        .success-score-icon i {
+            font-size: 18px;
+            line-height: 1;
+            display: block;
+        }
+
+        .success-title {
+            margin: 0;
+            font-size: clamp(28px, 7vw, 48px);
+            color: color-mix(in srgb, var(--theme-primary) 74%, #4f5738);
+        }
+
+        .success-title .script {
+            color: color-mix(in srgb, var(--theme-accent) 76%, #9a6f2a);
+        }
+
+        .success-subtitle {
+            margin: 6px 0 6px;
+            font-family: 'Great Vibes', 'Cormorant Garamond', cursive;
+            font-size: clamp(18px, 4vw, 26px);
+            color: color-mix(in srgb, var(--theme-accent) 70%, #8a662d);
+        }
+
+        .success-divider {
+            margin: 0 auto 10px;
+            color: color-mix(in srgb, var(--theme-accent) 72%, #b58d3c);
+            font-size: 14px;
+        }
+
+        .success-meta {
+            margin: 0 0 10px;
+            font-size: 14px;
+            color: color-mix(in srgb, var(--ink) 76%, var(--theme-primary));
+        }
+
+        .success-track {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin: 0 0 12px;
+        }
+
+        .success-track span {
+            width: 13px;
+            height: 13px;
+            border-radius: 50%;
+            border: 1px solid color-mix(in srgb, var(--theme-primary) 22%, var(--theme-background));
+            background: color-mix(in srgb, var(--theme-background) 82%, white);
+        }
+
+        .success-track span.is-on {
+            background: var(--theme-primary);
+            border-color: var(--theme-primary);
+            box-shadow: 0 0 0 4px color-mix(in srgb, var(--theme-primary) 12%, transparent);
+        }
+
+        .success-keep-going {
+            margin: 6px 0 12px;
+            font-family: 'Great Vibes', 'Cormorant Garamond', cursive;
+            font-size: clamp(18px, 4vw, 24px);
+            color: color-mix(in srgb, var(--theme-primary) 72%, #60553d);
+        }
+
+        .celebration-card {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 8px;
+            align-items: center;
+            text-align: left;
+            padding: 12px 14px 10px;
+            margin: 0 0 14px;
+            border-radius: 16px;
+            border: 1px solid color-mix(in srgb, var(--theme-primary) 16%, var(--theme-background));
+            background: rgba(255, 255, 255, .82);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, .05);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .celebration-card h3 {
+            margin: 0 0 8px;
+            font-size: 9px;
+            letter-spacing: .15em;
+            text-transform: uppercase;
+            color: color-mix(in srgb, var(--theme-primary) 66%, #7b735f);
+        }
+
+        .celebration-card ul {
+            margin: 0;
+            padding-left: 30px;
+        }
+
+        .celebration-card li {
+            margin: 5px 0;
+            line-height: 1.3;
+            font-size: 13px;
+            color: color-mix(in srgb, var(--ink) 90%, var(--theme-primary));
+        }
+
+        .success-score-card {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 12px;
+            align-items: center;
+            padding: 12px 14px;
+            margin: 0 0 14px;
+            border-radius: 16px;
+            border: 1px solid color-mix(in srgb, var(--theme-primary) 16%, var(--theme-background));
+            background: rgba(255, 255, 255, .84);
+            box-shadow: 0 10px 24px rgba(0, 0, 0, .05);
+            text-align: left;
+        }
+
+        .success-score-copy small {
+            display: block;
+            margin-bottom: 2px;
+            font-size: 9px;
+            letter-spacing: .16em;
+            text-transform: uppercase;
+            color: color-mix(in srgb, var(--theme-primary) 62%, #7c715c);
+        }
+
+        .success-score-copy strong {
+            display: block;
+            font-size: 18px;
+            color: color-mix(in srgb, var(--theme-accent) 92%, var(--theme-accent));
+            line-height: 1.05;
+        }
+
+        .success-score-copy div {
+            margin-top: 4px;
+            font-size: 15px;
+            color: color-mix(in srgb, var(--ink) 82%, var(--theme-primary));
+        }
+
+        .success-score-count {
+            text-align: center;
+            min-width: 78px;
+            color: color-mix(in srgb, var(--theme-primary) 72%, #51442c);
+        }
+
+        .success-score-count b {
+            display: block;
+            font-size: 30px;
+            line-height: .95;
+            font-family: 'Cormorant Garamond', serif;
+        }
+
+        .success-score-count small {
+            display: block;
+            font-size: 10px;
+            line-height: 1.1;
+        }
+
+        .success-cta {
+            margin: 0 0 16px;
+        }
+
+        .success-cta .btn {
+            margin-top: 0;
+            background: linear-gradient(180deg, color-mix(in srgb, var(--theme-accent) 88%, #b0832d), color-mix(in srgb, var(--theme-primary) 22%, var(--theme-accent)));
+            color: #fff;
+            box-shadow: 0 12px 22px color-mix(in srgb, var(--theme-accent) 28%, transparent);
+        }
+
         @keyframes confettiFall {
             0% {
                 opacity: 0;
@@ -493,17 +693,30 @@
             <div class="celebration-overlay" id="celebrationOverlay" aria-hidden="true">
                 <div class="celebration-layer" id="celebrationLayer"></div>
             </div>
-            <div class="check">✓</div>
-            <h2>Scene captured</h2>
-            <div class="steps" id="steps"></div>
-            <p><span id="successScore">1</span> of {{ count($items) }} captured</p>
-            <div class="summary">
-                <div class="eyebrow">Still to capture</div>
-                <ul id="remaining"></ul>
+            <div class="success-hero">
+                <div class="success-crest" aria-hidden="true">
+                    <i class="fa-solid fa-camera"></i>
+                </div>
+                <h2 class="success-title">Memory <span class="script">captured</span></h2>
+                <div class="success-divider" aria-hidden="true">❤</div>
+                <p class="success-meta"><span id="successScore">1</span> of {{ count($items) }} memories captured</p>
+                <div class="success-track" id="steps"></div>
+                <div class="success-keep-going">Keep the celebration going ✦</div>
             </div>
-            <div class="rank"><strong id="rankText">Mission updated</strong>
-                <div class="rank-row"><span id="successName"></span><b><span id="rankScore">0</span> scenes</b></div>
-            </div><button class="btn" id="next">On to the next one</button>
+            <div class="celebration-card">
+                <div>
+                    <h3>Keep the celebration going</h3>
+                    <ul id="remaining"></ul>
+                </div>
+            </div>
+            <div class="success-score-card">
+                <div class="success-score-copy">
+                    <strong id="rankText">Mission updated</strong>
+                    <div id="successName">Jeyr Siaboc</div>
+                </div>
+                <div class="success-score-count"><b id="rankScore">2</b><small>memories<br>captured</small></div>
+            </div>
+            <div class="success-cta"><button class="btn" id="next">Capture another memory</button></div>
             <div class="drawer open" id="successLeaderboard"></div>
         </section>
 
@@ -1312,8 +1525,8 @@
             $('rankScore').textContent = n;
             $('remaining').innerHTML = missions.filter(x => !state.completed.has(x.key)).slice(0, 4).map(x =>
                 `<li>${escapeHtml(x.label)}</li>`).join('') || '<li>Mission complete — brilliant work!</li>';
-            $('steps').innerHTML = missions.map((x, i) =>
-                `<i class="${state.completed.has(x.key)?'on':''}">       ${state.completed.has(x.key)?'✓':''}     </i>     ${i<missions.length-1?'<b></b>':''}`
+            $('steps').innerHTML = missions.map(x =>
+                `<span class="${state.completed.has(x.key) ? 'is-on' : ''}" aria-hidden="true"></span>`
             ).join('');
             const celebrationLayer = $('celebrationLayer');
             const celebrationOverlay = $('celebrationOverlay');

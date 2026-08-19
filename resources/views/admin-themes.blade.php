@@ -45,13 +45,14 @@
         .theme-field input[type="color"] { width: 100%; height: 52px; padding: 4px; border: 1px solid #ddd4cc; border-radius: 10px; cursor: pointer; background: none; }
         .theme-field input[type="text"] { width: 100%; border: 1px solid #ddd4cc; border-radius: 10px; padding: 14px 12px; font-family: 'DM Sans', sans-serif; }
         .theme-field-name { grid-column: span 2; }
-        .theme-save { align-self: end; width: 100%; border-color: var(--admin-primary); background: var(--admin-primary); color: var(--admin-background); }
+        .theme-actions { grid-column: 1 / -1; display: flex; flex-direction: column; align-items: center; gap: 12px; justify-self: center; width: min(280px, 100%); margin: 8px auto 0; }
+        .theme-save { width: 50%; border-color: var(--admin-primary); background: var(--admin-primary); color: var(--admin-background); }
         .theme-save:hover { border-color: var(--admin-accent); background: color-mix(in srgb, var(--admin-primary) 82%, var(--admin-accent)); }
-        .theme-preview { display: flex; align-items: center; gap: 14px; margin-top: 22px; padding: 14px; border-radius: 12px; background: #f7f4f0; }
-        .theme-preview-label { margin-right: auto; font-size: 13px; color: #6f6761; }
+        .theme-preview { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; padding: 10px; border-radius: 12px; background: #f7f4f0; }
+        .theme-preview-label { font-size: 13px; color: #6f6761; text-align: center; }
         .theme-preview-swatch { width: 54px; height: 42px; border-radius: 10px; border: 1px solid rgba(0, 0, 0, .08); }
-        @media(max-width:700px) { .wrap { padding: 36px 22px 70px; } .top { display: block; } .actions { margin-top: 25px; width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); } .actions .button { width: 100%; } h1 { font-size: 50px; } .theme-panel { padding: 24px 20px; } .theme-panel-header { display: block; } .preset-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } .theme-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; } .theme-field-name { grid-column: span 2; } .theme-save { grid-column: span 2; } }
-        @media(max-width:430px) { .preset-row, .theme-fields { grid-template-columns: 1fr; } .theme-field-name, .theme-save { grid-column: auto; } .theme-preview { flex-wrap: wrap; } .theme-preview-label { width: 100%; margin-right: 0; } }
+        @media(max-width:700px) { .wrap { padding: 36px 22px 70px; } .top { display: block; } .actions { margin-top: 25px; width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); } .actions .button { width: 100%; } h1 { font-size: 50px; } .theme-panel { padding: 24px 20px; } .theme-panel-header { display: block; } .preset-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } .theme-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; } .theme-field-name { grid-column: span 2; } .theme-actions { grid-column: 1 / -1; width: 100%; } }
+        @media(max-width:430px) { .preset-row, .theme-fields { grid-template-columns: 1fr 1fr; } .theme-field-name { grid-column: auto; } .theme-preview { flex-wrap: wrap; } .theme-preview-label { width: 100%; } }
     </style>
 </head>
 <body>
@@ -120,12 +121,14 @@
                     <label for="themeName">Label (optional)</label>
                     <input type="text" id="themeName" name="theme_name" maxlength="60" placeholder="e.g. Sara &amp; John — sage" value="{{ $currentTheme['name'] }}">
                 </div>
-                <button class="button theme-save" type="submit">Save theme</button>
-                <div class="theme-preview">
-                    <span class="theme-preview-label">Current palette</span>
-                    <span class="theme-preview-swatch" id="previewPrimary" style="background:{{ $currentTheme['primary'] }}"></span>
-                    <span class="theme-preview-swatch" id="previewAccent" style="background:{{ $currentTheme['accent'] }}"></span>
-                    <span class="theme-preview-swatch" id="previewBackground" style="background:{{ $currentTheme['background'] }}"></span>
+                <div class="theme-actions">
+                    <div class="theme-preview">
+                        <span class="theme-preview-label">Current palette</span>
+                        <span class="theme-preview-swatch" id="previewPrimary" style="background:{{ $currentTheme['primary'] }}"></span>
+                        <span class="theme-preview-swatch" id="previewAccent" style="background:{{ $currentTheme['accent'] }}"></span>
+                        <span class="theme-preview-swatch" id="previewBackground" style="background:{{ $currentTheme['background'] }}"></span>
+                    </div>
+                    <button class="button theme-save" type="submit">Save theme</button>
                 </div>
             </div>
             </div>

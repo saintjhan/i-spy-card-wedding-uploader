@@ -20,7 +20,7 @@ class AdminAlbumController extends Controller
         'Dusty Blue' => ['primary' => '#4a6a8a', 'accent' => '#a7c4d9', 'background' => '#f5f8fa'],
         'Terracotta' => ['primary' => '#a4552f', 'accent' => '#d8be6d', 'background' => '#fbf3ea'],
         'Navy & Gold' => ['primary' => '#1f2a44', 'accent' => '#c9a24b', 'background' => '#f7f6f2'],
-        'Classic Black & White' => ['primary' => '#1a1a1a', 'accent' => '#8a8a8a', 'background' => '#ffffff'],
+        'Black & White' => ['primary' => '#1a1a1a', 'accent' => '#8a8a8a', 'background' => '#ffffff'],
         'Champagne & Ivory' => ['primary' => '#8a6a45', 'accent' => '#d6b56d', 'background' => '#fffaf0'],
         'Lavender & Pearl' => ['primary' => '#665477', 'accent' => '#c9b6d8', 'background' => '#fbf8fc'],
         'Rosewood & Cream' => ['primary' => '#7d3f4a', 'accent' => '#d8a0a0', 'background' => '#fff8f5'],

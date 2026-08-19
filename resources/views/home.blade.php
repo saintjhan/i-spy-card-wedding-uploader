@@ -265,11 +265,133 @@
             letter-spacing: .04em;
         }
 
-        .celebration-burst,
-        .celebration-balloon,
-        .celebration-fall {
-            animation-fill-mode: both;
+        .celebration-overlay {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 9999;
         }
+
+        .celebration-overlay .celebration-layer {
+            position: absolute;
+            inset: 0;
+        }
+
+        .celebration-overlay .confetti-piece,
+        .celebration-overlay .petal-piece,
+        .celebration-overlay .balloon-piece {
+            position: absolute;
+            top: -12vh;
+            left: 0;
+            opacity: 0;
+            will-change: transform, opacity;
+        }
+
+        .celebration-overlay .confetti-piece {
+            width: 8px;
+            height: 16px;
+            border-radius: 2px;
+            animation: confettiFall var(--duration, 9s) linear forwards;
+            animation-delay: var(--delay, 0s);
+            background: var(--tone, var(--theme-accent));
+            box-shadow: 0 0 0 1px color-mix(in srgb, var(--tone, var(--theme-accent)) 30%, transparent);
+        }
+
+        .celebration-overlay .petal-piece {
+            width: 16px;
+            height: 22px;
+            border-radius: 85% 15% 70% 30% / 60% 35% 65% 40%;
+            animation: petalFall var(--duration, 11s) ease-in forwards;
+            animation-delay: var(--delay, 0s);
+            background:
+                radial-gradient(circle at 35% 30%, rgba(255, 255, 255, .7), transparent 35%),
+                var(--tone, #e8b8c2);
+            transform-origin: center;
+        }
+
+        .celebration-overlay .balloon-piece {
+            width: 32px;
+            height: 42px;
+            border-radius: 50% 50% 47% 47%;
+            animation: balloonDrift var(--duration, 13s) ease-out forwards;
+            animation-delay: var(--delay, 0s);
+            background: var(--tone, var(--theme-primary));
+            box-shadow:
+                inset -7px -9px 0 rgba(0, 0, 0, 0.08),
+                inset 5px 5px 0 rgba(255, 255, 255, 0.18);
+        }
+
+        .celebration-overlay .balloon-piece::before {
+            content: '';
+            position: absolute;
+            left: 50%;
+            bottom: -5px;
+            width: 7px;
+            height: 7px;
+            transform: translateX(-50%) rotate(45deg);
+            background: inherit;
+        }
+
+        .celebration-overlay .balloon-piece::after {
+            content: '';
+            position: absolute;
+            left: 50%;
+            top: calc(100% + 2px);
+            width: 1px;
+            height: 96px;
+            background: rgba(255, 255, 255, .45);
+            transform: translateX(-50%);
+        }
+
+        @keyframes confettiFall {
+            0% {
+                opacity: 0;
+                transform: translate3d(var(--x, 0), -8vh, 0) rotate(0deg);
+            }
+
+            8% {
+                opacity: 1;
+            }
+
+            100% {
+                opacity: 0;
+                transform: translate3d(calc(var(--x, 0) + var(--drift, 0px)), 115vh, 0) rotate(780deg);
+            }
+        }
+
+        @keyframes petalFall {
+            0% {
+                opacity: 0;
+                transform: translate3d(var(--x, 0), -12vh, 0) rotate(0deg) scale(.92);
+            }
+
+            12% {
+                opacity: 1;
+            }
+
+            100% {
+                opacity: 0;
+                transform: translate3d(calc(var(--x, 0) + var(--drift, 0px)), 115vh, 0) rotate(520deg) scale(1);
+            }
+        }
+
+        @keyframes balloonDrift {
+            0% {
+                opacity: 0;
+                transform: translate3d(var(--x, 0), 110vh, 0) scale(.85);
+            }
+
+            10% {
+                opacity: 1;
+            }
+
+            100% {
+                opacity: 0;
+                transform: translate3d(calc(var(--x, 0) + var(--drift, 0px)), -22vh, 0) scale(1);
+            }
+        }
+
     </style>
 
 
@@ -368,7 +490,9 @@
         </section>
 
         <section class="screen success" id="success">
-            <div class="confetti" id="confetti"></div>
+            <div class="celebration-overlay" id="celebrationOverlay" aria-hidden="true">
+                <div class="celebration-layer" id="celebrationLayer"></div>
+            </div>
             <div class="check">✓</div>
             <h2>Scene captured</h2>
             <div class="steps" id="steps"></div>
@@ -1191,84 +1315,46 @@
             $('steps').innerHTML = missions.map((x, i) =>
                 `<i class="${state.completed.has(x.key)?'on':''}">       ${state.completed.has(x.key)?'✓':''}     </i>     ${i<missions.length-1?'<b></b>':''}`
             ).join('');
-            /* ---------------------------------------------------------
-               BIG SCENE CAPTURED CELEBRATION
-               120 falling pieces + 55-piece pop burst + 10 balloons.
-               --------------------------------------------------------- */
-            const confetti = $('confetti');
+            const celebrationLayer = $('celebrationLayer');
+            const celebrationOverlay = $('celebrationOverlay');
             const rootStyles = getComputedStyle(document.documentElement);
             const themePrimary = rootStyles.getPropertyValue('--theme-primary').trim() || '#6f7b48';
             const themeAccent = rootStyles.getPropertyValue('--theme-accent').trim() || '#87b9e9';
-            const celebrationColors = [
-                themePrimary,
-                themeAccent,
-                '#ffffff',
-                themePrimary,
-                themeAccent
-            ];
+            const themeBackground = rootStyles.getPropertyValue('--theme-background').trim() || '#faf8f5';
+            const colors = [themePrimary, themeAccent, themeBackground, '#d7a6b3', '#f0d6a2'];
+            const pieces = [];
 
-            let celebrationHtml = '';
-
-            for (let i = 0; i < 120; i++) {
-                const color = celebrationColors[i % celebrationColors.length];
-                const left = Math.random() * 100;
-                const delay = Math.random() * 2.2;
-                const duration = 3.2 + Math.random() * 2.2;
-                const drift = (Math.random() * 180 - 90).toFixed(0) + 'px';
-
-                celebrationHtml += `
-                    <i style="
-                        left:${left}%;
-                        animation-delay:${delay.toFixed(2)}s;
-                        animation-duration:${duration.toFixed(2)}s;
-                        --fall-drift:${drift};
-                        background:${color};
-                    "></i>`;
+            for (let i = 0; i < 180; i++) {
+                const tone = colors[i % colors.length];
+                const startX = Math.random() * 100;
+                const drift = (Math.random() * 220 - 110).toFixed(0) + 'px';
+                const delay = (Math.random() * 2.2).toFixed(2) + 's';
+                const duration = (8 + Math.random() * 4).toFixed(2) + 's';
+                pieces.push(`<i class="confetti-piece" style="--x:${startX.toFixed(2)}vw;--drift:${drift};--delay:${delay};--duration:${duration};--tone:${tone};"></i>`);
             }
 
-            // Pop / cannon burst.
-            for (let i = 0; i < 55; i++) {
-                const angle = Math.random() * Math.PI * 2;
-                const distance = 90 + Math.random() * 260;
-                const burstX = Math.cos(angle) * distance;
-                const burstY = Math.sin(angle) * distance;
-                const rotation = Math.random() * 1080 - 540;
-                const delay = Math.random() * .16;
-                const color = celebrationColors[Math.floor(Math.random() * celebrationColors.length)];
-
-                celebrationHtml += `
-                    <span class="celebration-burst" style="
-                        --burst-x:${burstX.toFixed(0)}px;
-                        --burst-y:${burstY.toFixed(0)}px;
-                        --burst-r:${rotation.toFixed(0)}deg;
-                        animation-delay:${delay.toFixed(2)}s;
-                        background:${color};
-                    "></span>`;
+            for (let i = 0; i < 42; i++) {
+                const tone = colors[(i + 2) % colors.length];
+                const startX = Math.random() * 100;
+                const drift = (Math.random() * 160 - 80).toFixed(0) + 'px';
+                const delay = (Math.random() * 2.8).toFixed(2) + 's';
+                const duration = (10 + Math.random() * 5).toFixed(2) + 's';
+                pieces.push(`<i class="petal-piece" style="--x:${startX.toFixed(2)}vw;--drift:${drift};--delay:${delay};--duration:${duration};--tone:${tone};"></i>`);
             }
 
-            // Floating balloons.
-            const balloonColors = ['#e7b4b4', '#87b9e9', '#d8be6d', '#8ed1b2', '#d98c9a'];
             for (let i = 0; i < 10; i++) {
-                const left = 4 + Math.random() * 92;
-                const drift = (Math.random() * 90 - 45).toFixed(0) + 'px';
-                const duration = 6 + Math.random() * 3;
-                const delay = Math.random() * 1.4;
-                const color = balloonColors[i % balloonColors.length];
-
-                celebrationHtml += `
-                    <span class="celebration-balloon" style="
-                        left:${left.toFixed(1)}%;
-                        --balloon-drift:${drift};
-                        --balloon-duration:${duration.toFixed(2)}s;
-                        animation-delay:${delay.toFixed(2)}s;
-                        background:${color};
-                    "></span>`;
+                const tone = colors[i % colors.length];
+                const startX = 5 + Math.random() * 90;
+                const drift = (Math.random() * 100 - 50).toFixed(0) + 'px';
+                const delay = (Math.random() * 1.8).toFixed(2) + 's';
+                const duration = (12 + Math.random() * 4).toFixed(2) + 's';
+                pieces.push(`<span class="balloon-piece" style="--x:${startX.toFixed(2)}vw;--drift:${drift};--delay:${delay};--duration:${duration};--tone:${tone};"></span>`);
             }
 
-            confetti.innerHTML = celebrationHtml;
+            celebrationLayer.innerHTML = pieces.join('');
             setTimeout(() => {
-                confetti.innerHTML = '';
-            }, 9000);
+                celebrationLayer.innerHTML = '';
+            }, 15000);
             show('success');
         }
         $('next').onclick = () => {

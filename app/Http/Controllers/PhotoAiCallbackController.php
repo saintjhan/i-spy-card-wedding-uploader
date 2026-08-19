@@ -74,6 +74,7 @@ class PhotoAiCallbackController extends Controller
         return response()->json([
             'status' => 'success',
             'photo_id' => $analysis->photo_id,
+            'safety_status' => $analysis->safety_status,
         ]);
     }
 }

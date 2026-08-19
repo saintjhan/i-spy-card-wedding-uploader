@@ -14,6 +14,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <link rel="icon" type="image/x-icon" href="{{ asset('img/favicon/favicon.ico') }}">
+    <link rel="apple-touch-icon" href="{{ asset('img/favicon/apple-touch-icon.png') }}">
     <title>I Spy — {{ strip_tags($wedding['name'] ?? ($wedding['title'] ?? 'Wedding Mission')) }}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -32,6 +34,13 @@
         }
 
         .mission {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            justify-content: space-between;
+            min-height: 186px;
+            padding: 18px 18px 16px;
             overflow: hidden;
             border: 1px solid color-mix(in srgb, var(--theme-primary) 20%, var(--theme-background));
             border-radius: 20px;
@@ -84,19 +93,32 @@
         .mission p {
             position: relative;
             z-index: 1;
-            margin: 18px 0 13px;
+            margin: 16px 0 12px;
             color: color-mix(in srgb, var(--theme-primary) 76%, #3d332b);
-            font-size: 17px;
+            font-size: 16px;
+            line-height: 1.18;
+            flex: 1;
         }
 
         .mission .capture {
             position: relative;
             z-index: 1;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: auto;
+            padding-top: 10px;
             color: color-mix(in srgb, var(--theme-primary) 62%, var(--theme-accent));
-            font-size: 11px;
+            font-size: 10px;
             font-weight: 600;
-            letter-spacing: .08em;
+            letter-spacing: .12em;
             text-transform: uppercase;
+        }
+
+        .mission .capture::after {
+            content: '→';
+            font-size: 12px;
+            line-height: 1;
         }
 
         .mission.done {
@@ -630,7 +652,7 @@
                     <button class="mission" data-key="{{ $item['key'] }}" data-label="{{ $item['label'] }}"><span
                             class="number">{{ str_pad($index + 1, 2, '0', STR_PAD_LEFT) }}</span><span
                             class="done-dot">✓</span>
-                        <p>{{ $item['label'] }}</p><span class="capture">Capture →</span>
+                        <p>{{ $item['label'] }}</p><span class="capture">Capture</span>
                     </button>
                     @if ($index === min(5, count($items) - 1))
             </div><button class="wide-card toggle" data-target="leaderboard"><span>♮ &nbsp; Agent

@@ -6,6 +6,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <link rel="icon" type="image/x-icon" href="{{ asset('img/favicon/favicon.ico') }}">
+    <link rel="apple-touch-icon" href="{{ asset('img/favicon/apple-touch-icon.png') }}">
 
     <title>Private wedding album</title>
 
@@ -265,6 +267,36 @@
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
             gap: 18px;
+        }
+
+        .album-pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 14px;
+            margin: 24px 0 8px;
+        }
+
+        .album-pagination a,
+        .album-pagination span {
+            color: var(--admin-primary);
+            font-size: 13px;
+            text-decoration: none;
+        }
+
+        .album-pagination a {
+            padding: 8px 12px;
+            border: 1px solid color-mix(in srgb, var(--admin-primary) 22%, transparent);
+            border-radius: 999px;
+            background: color-mix(in srgb, var(--admin-background) 80%, white);
+        }
+
+        .album-pagination .disabled {
+            opacity: .45;
+        }
+
+        .album-pagination .current {
+            font-weight: 700;
         }
 
         .folder-card {
@@ -648,6 +680,24 @@
 
                 @if (count($folders))
                     <div class="folder-grid" id="folderGrid"></div>
+
+                    @if ($folders->hasPages())
+                        <nav class="album-pagination" aria-label="Album pages">
+                            @if ($folders->onFirstPage())
+                                <span class="disabled" aria-disabled="true">Previous</span>
+                            @else
+                                <a href="{{ $folders->previousPageUrl() }}">Previous</a>
+                            @endif
+
+                            <span class="current">Page {{ $folders->currentPage() }} of {{ $folders->lastPage() }}</span>
+
+                            @if ($folders->hasMorePages())
+                                <a href="{{ $folders->nextPageUrl() }}">Next</a>
+                            @else
+                                <span class="disabled" aria-disabled="true">Next</span>
+                            @endif
+                        </nav>
+                    @endif
                 @else
                     <p>
                         No captures yet.
@@ -711,7 +761,7 @@
 
     @if ($authorized)
         <script>
-            const folders = @json($folders);
+            const folders = @json($folders->items());
             const csrfToken = document.querySelector('meta[name=csrf-token]').content;
             const STORY_DURATION_MS = 5000;
 
@@ -759,12 +809,12 @@
                 if (!folderGrid) return;
 
                 folderGrid.innerHTML = folders.map((folder, index) => `
-                    <button class="folder-card" type="button" data-folder="${index}">
+                    <button class="folder-card ${folder.key === 'blocked' ? 'is-blocked' : ''}" type="button" data-folder="${index}">
                         
                         <div class="folder-thumb">
                             ${mediaMarkup(folder.thumbnail)}
                         </div>
-                        <span class="folder-caption" title="${escapeHtml(folder.label)}">${escapeHtml(truncateLabel(folder.label))}</span>
+                        <span class="folder-caption" title="${escapeHtml(folder.key === 'blocked' ? 'Blocked' : folder.label)}">${escapeHtml(folder.key === 'blocked' ? 'Blocked' : truncateLabel(folder.label))}</span>
                         <span class="folder-by">BY ${escapeHtml(folder.thumbnail.name)}</span>
                         
                     </button>
@@ -958,6 +1008,44 @@
             storyNavLeft.addEventListener('click', prevStory);
             storyNavRight.addEventListener('click', nextStory);
             storyCloseBtn.addEventListener('click', closeStory);
+
+            storyDownload.addEventListener('click', async event => {
+                event.preventDefault();
+
+                if (!storyFolder) return;
+
+                const photo = storyFolder.photos[storyIndex];
+                const originalLabel = storyDownload.getAttribute('aria-label');
+
+                storyDownload.setAttribute('aria-label', 'Downloading');
+                storyDownload.setAttribute('aria-busy', 'true');
+
+                try {
+                    const response = await fetch(photo.url, {
+                        credentials: 'same-origin',
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`Download failed with status ${response.status}`);
+                    }
+
+                    const blobUrl = URL.createObjectURL(await response.blob());
+                    const downloadLink = document.createElement('a');
+                    const extension = photo.type === 'video' ? 'mp4' : 'jpg';
+
+                    downloadLink.href = blobUrl;
+                    downloadLink.download = `wedding-capture-${photo.id}.${extension}`;
+                    document.body.appendChild(downloadLink);
+                    downloadLink.click();
+                    downloadLink.remove();
+                    URL.revokeObjectURL(blobUrl);
+                } catch (error) {
+                    console.error('Unable to download story media.', error);
+                } finally {
+                    storyDownload.removeAttribute('aria-busy');
+                    storyDownload.setAttribute('aria-label', originalLabel || 'Download');
+                }
+            });
 
             document.addEventListener('keydown', event => {
                 if (!storyOverlay.classList.contains('open')) return;

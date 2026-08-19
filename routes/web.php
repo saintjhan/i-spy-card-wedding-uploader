@@ -3,9 +3,9 @@
 use App\Http\Controllers\AdminAlbumController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\MissionController;
+use App\Http\Controllers\PhotoAiCallbackController;
 use App\Http\Controllers\PhotoController;
 use App\Http\Controllers\PhotoUploadController;
-use App\Http\Controllers\PhotoAiCallbackController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
@@ -27,7 +27,7 @@ Route::get('/mission/status', [MissionController::class, 'status'])
 */
 
 Route::get('/mission/photo/{photo}', [MissionController::class, 'photo'])
-    ->middleware('signed')
+    ->middleware('signed:relative')
     ->name('mission.photo');
 
 Route::get('/admin', [AdminAlbumController::class, 'index'])

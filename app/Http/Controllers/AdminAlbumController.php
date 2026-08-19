@@ -4,9 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Models\Photo;
 use App\Models\WeddingSetting;
+use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
@@ -55,7 +57,17 @@ class AdminAlbumController extends Controller
 
             $totalPhotos = $photos->count();
 
-            $folders = $this->buildFolders($photos, $missionLabels);
+            $allFolders = $this->buildFolders($photos, $missionLabels);
+            $currentPage = LengthAwarePaginator::resolveCurrentPage();
+            $perPage = 10;
+
+            $folders = new LengthAwarePaginator(
+                $allFolders->forPage($currentPage, $perPage)->values(),
+                $allFolders->count(),
+                $perPage,
+                $currentPage,
+                ['path' => LengthAwarePaginator::resolveCurrentPath()],
+            );
         }
 
         $themePresets = self::THEME_PRESETS;
@@ -115,20 +127,26 @@ class AdminAlbumController extends Controller
     {
         return $photos
             ->map(function (Photo $photo) use ($missionLabels) {
+                $isBlocked = $photo->aiAnalysis?->safety_status === 'unsafe';
                 $countsTowardMission = $this->countsTowardChallenge($photo)
                     && $photo->challenge_key
                     && $missionLabels->has($photo->challenge_key);
 
                 return [
                     'id' => $photo->id,
-                    'folder_key' => $photo->guest_token ?: 'legacy-' . $photo->guest_name,
-                    'challenge_label' => $countsTowardMission
-                        ? $missionLabels->get($photo->challenge_key)
-                        : 'Others',
+                    'folder_key' => $isBlocked
+                        ? 'blocked'
+                        : ($photo->guest_token ?: 'legacy-'.$photo->guest_name),
+                    'challenge_label' => $isBlocked
+                        ? 'Blocked'
+                        : ($countsTowardMission
+                            ? $missionLabels->get($photo->challenge_key)
+                            : 'Others'),
                     'url' => URL::temporarySignedRoute(
                         'mission.photo',
                         now()->addHours(2),
                         ['photo' => $photo->id],
+                        false,
                     ),
                     'type' => $photo->type,
                     'name' => $photo->guest_name,
@@ -146,9 +164,9 @@ class AdminAlbumController extends Controller
             // means folders naturally end up ordered by whichever guest was
             // most recently active, with no extra sorting needed.
             ->groupBy('folder_key')
-            ->map(fn(Collection $items, string $key) => [
+            ->map(fn (Collection $items, string $key) => [
                 'key' => $key,
-                'label' => $items->first()['challenge_label'] . ' — ' . $items->first()['name'],
+                'label' => $items->first()['challenge_label'].' — '.$items->first()['name'],
                 'thumbnail' => $items->first(),
                 'count' => $items->count(),
                 'photos' => $items->values(),
@@ -194,7 +212,7 @@ class AdminAlbumController extends Controller
         abort_unless($photo->wedding_slug === 'default', 404);
         abort_unless((bool) $request->session()->get('album_admin.default', false), 403);
 
-        /** @var \Illuminate\Filesystem\FilesystemAdapter $disk */
+        /** @var FilesystemAdapter $disk */
         $disk = Storage::disk('public');
 
         if ($photo->disk_path && $disk->exists($photo->disk_path)) {
@@ -218,7 +236,7 @@ class AdminAlbumController extends Controller
         $request->validate(['password' => ['required', 'string']]);
         $expected = config('wedding.admin_password');
 
-        if (!is_string($expected) || !hash_equals($expected, $request->string('password')->toString())) {
+        if (! is_string($expected) || ! hash_equals($expected, $request->string('password')->toString())) {
             return back()->withErrors(['password' => 'The password is incorrect.']);
         }
 

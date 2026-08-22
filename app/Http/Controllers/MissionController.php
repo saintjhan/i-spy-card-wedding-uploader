@@ -185,13 +185,14 @@ class MissionController extends Controller
      */
     private function photoUrl(Photo $photo): string
     {
-        return URL::temporarySignedRoute(
-            'mission.photo',
-            now()->addHours(2),
-            [
-                'photo' => $photo->id,
-            ]
-        );
+    return URL::temporarySignedRoute(
+        'mission.photo',
+        now()->addHours(2),
+        [
+            'photo' => $photo->id,
+        ],
+        absolute: false
+      );
     }
 
     /**

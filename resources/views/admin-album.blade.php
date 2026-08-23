@@ -783,7 +783,7 @@
 
             const mediaMarkup = (photo) =>
                 photo.type === 'video' ?
-                `<video src="${photo.url}" muted preload="metadata"></video>` :
+                `<video src="${photo.url}" controls preload="metadata"></video>` :
                 `<img src="${photo.url}" alt="Capture by ${escapeHtml(photo.name)}">`;
 
             // "Aug 4, 6:00 PM" — matches the Instagram-story header format.
@@ -919,7 +919,7 @@
                     });
                     media.preload = 'auto';
                     media.autoplay = true;
-                    media.muted = true;
+                    media.muted = false;
                     media.playsInline = true;
                     media.loop = true;
                     media.src = photo.url;

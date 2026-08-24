@@ -4,9 +4,9 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\Storage;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
-use App\Models\PhotoAiAnalysis;
+use Illuminate\Support\Facades\Storage;
 
 class Photo extends Model
 {
@@ -38,6 +38,11 @@ class Photo extends Model
     public function aiAnalysis(): HasOne
     {
         return $this->hasOne(PhotoAiAnalysis::class);
+    }
+
+    public function likes(): HasMany
+    {
+        return $this->hasMany(PhotoLike::class);
     }
 
     /**

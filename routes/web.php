@@ -6,6 +6,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\MissionController;
 use App\Http\Controllers\PhotoAiCallbackController;
 use App\Http\Controllers\PhotoController;
+use App\Http\Controllers\PhotoLikeController;
 use App\Http\Controllers\PhotoUploadController;
 use Illuminate\Support\Facades\Route;
 
@@ -36,6 +37,9 @@ Route::get('/admin', [AdminAlbumController::class, 'index'])
 
 Route::get('/guests-album', [GuestAlbumController::class, 'index'])
     ->name('guests.album');
+
+Route::post('/photo/{photo}/like', [PhotoLikeController::class, 'toggle'])->name('photo.like');
+Route::get('/photo/{photo}/like', [PhotoLikeController::class, 'status'])->name('photo.like.status');
 
 Route::get('/admin/themes', [AdminAlbumController::class, 'themes'])
     ->name('admin.themes');

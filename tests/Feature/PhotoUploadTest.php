@@ -240,7 +240,7 @@ class PhotoUploadTest extends TestCase
     public function test_guests_with_the_same_name_are_separate_agents(): void
     {
         foreach ([['a', 'grandpa-move'], ['b', 'three-smiles']] as [$tokenCharacter, $challenge]) {
-            Photo::create([
+            $photo = Photo::create([
                 'wedding_slug' => 'default',
                 'guest_name' => 'Benjamin',
                 'guest_token' => str_repeat($tokenCharacter, 64),
@@ -250,6 +250,12 @@ class PhotoUploadTest extends TestCase
                 'type' => 'image',
                 'icon' => 'fa-solid fa-user',
                 'converted' => true,
+            ]);
+
+            $photo->aiAnalysis()->create([
+                'status' => 'completed',
+                'safety_status' => 'safe',
+                'challenge_met' => true,
             ]);
         }
 

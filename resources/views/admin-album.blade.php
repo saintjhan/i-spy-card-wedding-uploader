@@ -534,6 +534,11 @@
             color: rgba(255, 255, 255, .85);
         }
 
+        .story-likes { width: fit-content; margin-top: 12px; color: rgba(255, 255, 255, .9); font-size: 13px; }
+        .story-likes summary { cursor: pointer; list-style: none; }
+        .story-likes summary::-webkit-details-marker { display: none; }
+        .story-likes > div { margin-top: 8px; max-width: 280px; padding: 9px 12px; border-radius: 12px; background: rgba(255, 255, 255, .14); color: rgba(255, 255, 255, .8); font-size: 12px; }
+
 
         /* =========================================
        MOBILE
@@ -755,6 +760,10 @@
         <div class="story-footer">
             <strong id="storyChallenge"></strong>
             <p id="storyCaption"></p>
+            <details class="story-likes">
+                <summary>♡ <span id="storyLikeCount">0</span> reactions</summary>
+                <div id="storyLikeNames">No reactions yet</div>
+            </details>
         </div>
 
     </div>
@@ -843,6 +852,8 @@
             const storySpinner = document.getElementById('storySpinner');
             const storyChallenge = document.getElementById('storyChallenge');
             const storyCaption = document.getElementById('storyCaption');
+            const storyLikeCount = document.getElementById('storyLikeCount');
+            const storyLikeNames = document.getElementById('storyLikeNames');
             const storyDownload = document.getElementById('storyDownload');
             const storyDeleteBtn = document.getElementById('storyDelete');
             const storyCloseBtn = document.getElementById('storyClose');
@@ -852,6 +863,7 @@
             let storyFolder = null;
             let storyIndex = 0;
             let storyTimer = null;
+            let reactionTimer = null;
 
             function buildStoryProgress(count) {
                 storyProgress.innerHTML = Array
@@ -940,6 +952,9 @@
                 storyChallenge.style.display = photo.challenge_label ? '' : 'none';
                 storyCaption.textContent = photo.caption || '';
                 storyCaption.style.display = photo.caption ? '' : 'none';
+                storyLikeCount.textContent = photo.like_count || 0;
+                storyLikeNames.textContent = photo.liked_by?.length ? photo.liked_by.join(', ') : 'No reactions yet';
+                refreshStoryReactions(photo);
 
                 storyDownload.href = photo.url;
 
@@ -999,10 +1014,27 @@
 
             function closeStory() {
                 clearTimeout(storyTimer);
+                clearInterval(reactionTimer);
                 storyOverlay.classList.remove('open');
                 storyOverlay.setAttribute('aria-hidden', 'true');
                 storyStage.querySelectorAll('.story-media').forEach(el => el.remove());
                 storyFolder = null;
+            }
+
+            function refreshStoryReactions(photo) {
+                clearInterval(reactionTimer);
+                const update = () => fetch(`/photo/${photo.id}/like`)
+                    .then(response => response.ok ? response.json() : null)
+                    .then(result => {
+                        if (!result || !storyFolder || storyFolder.photos[storyIndex].id !== photo.id) return;
+                        photo.like_count = result.like_count;
+                        photo.liked_by = result.liked_by;
+                        storyLikeCount.textContent = result.like_count;
+                        storyLikeNames.textContent = result.liked_by.length ? result.liked_by.join(', ') : 'No reactions yet';
+                    })
+                    .catch(() => {});
+                update();
+                reactionTimer = setInterval(update, 2000);
             }
 
             storyNavLeft.addEventListener('click', prevStory);

@@ -51,7 +51,7 @@ class AdminAlbumController extends Controller
                 ->where('wedding_slug', 'default')
                 ->whereNotNull('disk_path')
                 ->where('converted', true)
-                ->with('aiAnalysis')
+                ->with(['aiAnalysis', 'likes'])
                 ->latest()
                 ->get();
 
@@ -156,6 +156,8 @@ class AdminAlbumController extends Controller
                     // ISO 8601 — formatted client-side into the "Aug 4, 6:00 PM"
                     // story-header style so it stays in the guest's local time.
                     'created_at' => $photo->created_at?->toIso8601String(),
+                    'like_count' => $photo->likes->count(),
+                    'liked_by' => $photo->likes->pluck('guest_name')->values(),
                 ];
             })
             // $photos is already ordered latest-first, so the FIRST photo

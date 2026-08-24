@@ -44,6 +44,10 @@
             font-family: 'DM Sans', sans-serif;
         }
 
+        body:has(.guest-top) {
+            background: #eeeee6;
+        }
+
         .wrap {
             max-width: 1050px;
             margin: auto;
@@ -132,6 +136,75 @@
             border-color: var(--admin-accent);
         }
 
+        .home-button {
+            position: fixed;
+            left: 50%;
+            top: auto;
+            bottom: 22px;
+            z-index: 20;
+            width: 50px;
+            height: 50px;
+            min-height: 44px;
+            padding: 0;
+            border-radius: 50%;
+            transform: translateX(-50%);
+            border: 1px solid rgba(255, 255, 255, .95);
+            background: rgba(255, 252, 248, .94);
+            color: #9b6570;
+            box-shadow: 0 10px 28px rgba(101, 65, 66, .2), 0 0 0 6px rgba(255, 255, 255, .22);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+
+        .home-button:hover {
+            color: #7d4b58;
+            border-color: #e4b9b5;
+            transform: translateX(-50%) translateY(-2px);
+        }
+
+        .guest-top {
+            position: relative;
+            align-items: center;
+            margin: 34px 0 25px;
+            text-align: center;
+        }
+
+        .guest-top > div:first-child {
+            flex: 1;
+        }
+
+        .guest-top .actions {
+            position: static;
+        }
+
+        .guest-top > div:first-child:before {
+            content: '✦   —  ♥  —   ✦';
+            display: block;
+            margin-bottom: 10px;
+            color: #c09a5d;
+            letter-spacing: 2px;
+            font-size: 14px;
+        }
+
+        .guest-title {
+            max-width: 560px;
+            margin: 0 0 10px;
+            color: color-mix(in srgb, var(--admin-primary) 88%, #28231f);
+            font-size: clamp(38px, 6vw, 52px);
+            line-height: .98;
+            white-space: nowrap;
+        }
+
+        .guest-top p {
+            margin: 0;
+            font-size: 14px;
+            color: #8f8580;
+        }
+
+        .guest-top .actions {
+            margin: 0;
+        }
+
 
         /* =========================================
        ADMIN LOGIN
@@ -210,7 +283,8 @@
             border-radius: 999px;
 
             background: #fff;
-            color: #6f6761;
+            color: #805563;
+            font-family: 'Playfair Display', serif;
 
             font-family: 'DM Sans', sans-serif;
             font-size: 13px;
@@ -265,8 +339,26 @@
 
         .folder-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-            gap: 18px;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .moments-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin: 0 4px 13px 6px;
+            color: #5e6a4b;
+            font: 500 17px 'Playfair Display', serif;
+        }
+
+        .moments-heading a {
+            padding: 7px 13px;
+            border: 1px solid #d7d0c5;
+            border-radius: 999px;
+            color: #77736c;
+            font: 11px 'DM Sans', sans-serif;
+            text-decoration: none;
         }
 
         .album-pagination {
@@ -310,6 +402,37 @@
             cursor: pointer;
             text-align: left;
             font-family: 'DM Sans', sans-serif;
+            transition: transform .18s ease, box-shadow .18s ease;
+        }
+
+        .folder-card:hover {
+            transform: none;
+        }
+
+        .folder-card.is-liked .folder-heart {
+            background: #e78391;
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(231, 131, 145, .36);
+        }
+
+        .heart-burst {
+            position: fixed;
+            z-index: 2000;
+            pointer-events: none;
+            color: #e78391;
+            width: 14px;
+            height: 14px;
+            margin: 0;
+            padding: 0;
+            font: 700 16px/14px Arial, sans-serif;
+            text-align: center;
+            animation: heart-fly 900ms cubic-bezier(.2, .8, .3, 1) forwards;
+            will-change: transform, opacity;
+        }
+
+        @keyframes heart-fly {
+            0% { opacity: 1; transform: translate3d(-50%, -50%, 0) scale(.65) rotate(0); }
+            100% { opacity: 0; transform: translate3d(calc(-50% + var(--x)), calc(-50% - 115px), 0) scale(1) rotate(var(--r)); }
         }
 
         .folder-caption {
@@ -329,6 +452,7 @@
             width: 100%;
             aspect-ratio: 4 / 5;
             background: #ece5dd;
+            border: 0;
             border-radius: 10px;
             overflow: hidden;
         }
@@ -341,6 +465,22 @@
             display: block;
         }
 
+        .folder-heart {
+            display: block;
+            width: 28px;
+            height: 28px;
+            margin: -18px 8px 0 auto;
+            position: relative;
+            z-index: 1;
+            border-radius: 50%;
+            background: #fff;
+            color: #a47a70;
+            box-shadow: 0 3px 9px rgba(91, 58, 55, .16);
+            text-align: center;
+            font-size: 21px;
+            line-height: 30px;
+        }
+
         .folder-by {
             display: block;
             margin-top: 6px;
@@ -348,7 +488,7 @@
             font-weight: 600;
             letter-spacing: .04em;
             text-transform: uppercase;
-            color: #8c837b;
+            color: var(--admin-primary);
         }
 
 
@@ -534,6 +674,31 @@
             color: rgba(255, 255, 255, .85);
         }
 
+        .story-likes {
+            width: fit-content;
+            margin-top: 12px;
+            color: rgba(255, 255, 255, .9);
+            font-size: 13px;
+        }
+
+        .story-likes summary {
+            cursor: pointer;
+            list-style: none;
+        }
+
+        .story-likes summary::-webkit-details-marker { display: none; }
+        .story-likes summary span:first-child { color: #f49aaa; font-size: 20px; vertical-align: -2px; }
+
+        .story-likes > div {
+            margin-top: 8px;
+            max-width: 280px;
+            padding: 9px 12px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, .14);
+            color: rgba(255, 255, 255, .8);
+            font-size: 12px;
+        }
+
 
         /* =========================================
        MOBILE
@@ -547,6 +712,32 @@
 
             .top {
                 display: block;
+            }
+
+            .guest-top {
+                display: flex;
+                align-items: flex-start;
+                gap: 18px;
+            }
+
+            .guest-title {
+                font-size: 38px;
+                line-height: .98;
+                letter-spacing: -.02em;
+            }
+
+            .guest-top .actions {
+                display: block;
+                position: static;
+                width: 0;
+                height: 0;
+                margin: 0;
+            }
+
+            .guest-top .actions .home-button {
+                width: 42px;
+                height: 42px;
+                min-height: 42px;
             }
 
             .actions {
@@ -643,28 +834,24 @@
 
             </section>
         @else
-            <div class="top">
+            <div class="top guest-top">
 
                 <div>
 
-                    <div class="muted">
-                        SHARED GALLERY
-                    </div>
-
-                    <h1>
-                        Guest <i>lounge</i>
+                    <h1 class="guest-title">
+                        Our <i>wedding story</i>
                     </h1>
 
                     <p class="muted">
-                        {{ $totalPhotos }} memories from your guests
+                        Shared Moments - July 15, 2023
                     </p>
 
                 </div>
 
                 <div class="actions">
 
-                    <a class="button" href="/">
-                        Home
+                    <a class="button home-button" href="{{ route('home') }}" aria-label="Home" title="Home">
+                        <i class="fa-solid fa-house" aria-hidden="true"></i>
                     </a>
 
                 </div>
@@ -673,6 +860,11 @@
 
             <!-- FOLDER GRID (default view) -->
             <div id="folderScreen">
+
+                <div class="moments-heading">
+                    <span>Latest Moments</span>
+                    <a href="#folderGrid" id="viewAllMoments">View all <span aria-hidden="true">→</span></a>
+                </div>
 
                 @if (count($folders))
                     <div class="folder-grid" id="folderGrid"></div>
@@ -745,6 +937,10 @@
         <div class="story-footer">
             <strong id="storyChallenge"></strong>
             <p id="storyCaption"></p>
+            <details class="story-likes">
+                <summary><span id="storyLikeIcon">♡</span> <span id="storyLikeCount">0</span> reactions</summary>
+                <div id="storyLikeNames">No reactions yet</div>
+            </details>
         </div>
 
     </div>
@@ -792,6 +988,7 @@
              * Folder grid
              * --------------------------------------------------------- */
             const folderGrid = document.getElementById('folderGrid');
+            const viewAllMoments = document.getElementById('viewAllMoments');
 
             function renderFolderGrid() {
                 if (!folderGrid) return;
@@ -802,6 +999,7 @@
                         <div class="folder-thumb">
                             ${mediaMarkup(folder.thumbnail)}
                         </div>
+                        <span class="folder-heart" role="button" tabindex="0" aria-label="Like this photo">♡</span>
                         <span class="folder-caption" title="${escapeHtml(folder.key === 'blocked' ? 'Blocked' : folder.label)}">${escapeHtml(folder.key === 'blocked' ? 'Blocked' : truncateLabel(folder.label))}</span>
                         <span class="folder-by">BY ${escapeHtml(folder.thumbnail.name)}</span>
                         
@@ -811,12 +1009,86 @@
 
             renderFolderGrid();
 
+            const guestToken = localStorage.getItem('ispy_token');
+            if (guestToken) {
+                folders.forEach((folder, index) => {
+                    fetch(`/photo/${folder.thumbnail.id}/like?guest_token=${encodeURIComponent(guestToken)}`)
+                        .then(response => response.ok ? response.json() : null)
+                        .then(result => {
+                            if (result?.liked) folderGrid.children[index]?.classList.add('is-liked');
+                        });
+                });
+            }
+
+            if (viewAllMoments) {
+                viewAllMoments.addEventListener('click', event => {
+                    event.preventDefault();
+
+                    openStory({
+                        key: 'all-moments',
+                        photos: folders.flatMap(folder => folder.photos),
+                    });
+                });
+            }
+
             if (folderGrid) {
-                folderGrid.addEventListener('click', event => {
+                folderGrid.addEventListener('click', async event => {
                     const card = event.target.closest('.folder-card');
                     if (!card) return;
 
-                    openStory(folders[Number(card.dataset.folder)]);
+                    const heart = event.target.closest('.folder-heart');
+                    if (!heart) {
+                        openStory(folders[Number(card.dataset.folder)]);
+                        return;
+                    }
+
+                    event.stopPropagation();
+                    const liked = card.classList.toggle('is-liked');
+                    heart.textContent = '♡';
+                    heart.setAttribute('aria-label', liked ? 'Unlike this photo' : 'Like this photo');
+
+                    if (liked) {
+                        const rect = heart.getBoundingClientRect();
+                        for (let i = 0; i < 18; i++) {
+                            const burst = document.createElement('span');
+                            burst.className = 'heart-burst';
+                            burst.textContent = '♥';
+                            burst.style.left = `${rect.left + rect.width / 2}px`;
+                            burst.style.top = `${rect.top + rect.height / 2}px`;
+                            burst.style.setProperty('--x', `${(Math.random() - .5) * 130}px`);
+                            burst.style.setProperty('--delay', `${Math.random() * 160}ms`);
+                            burst.style.animationDelay = burst.style.getPropertyValue('--delay');
+                            burst.style.setProperty('--r', `${(Math.random() - .5) * 70}deg`);
+                            document.body.appendChild(burst);
+                            burst.addEventListener('animationend', () => burst.remove(), { once: true });
+                        }
+                    }
+
+                    const photo = folders[Number(card.dataset.folder)].thumbnail;
+                    const token = localStorage.getItem('ispy_token');
+                    const name = localStorage.getItem('ispy_name');
+                    if (!token || !name) return;
+                    const response = await fetch(`/photo/${photo.id}/like`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content,
+                            Accept: 'application/json',
+                        },
+                        body: JSON.stringify({ guest_token: token, guest_name: name }),
+                    });
+                    if (response.ok) {
+                        const result = await response.json();
+                        const folder = folders[Number(card.dataset.folder)];
+                        const nextCount = result.like_count;
+                        const nextLikers = result.liked_by || [];
+                        photo.like_count = nextCount;
+                        photo.liked_by = nextLikers;
+                        if (folder?.photos?.[0]) {
+                            folder.photos[0].like_count = nextCount;
+                            folder.photos[0].liked_by = nextLikers;
+                        }
+                    }
                 });
             }
 
@@ -831,6 +1103,8 @@
             const storySpinner = document.getElementById('storySpinner');
             const storyChallenge = document.getElementById('storyChallenge');
             const storyCaption = document.getElementById('storyCaption');
+            const storyLikeCount = document.getElementById('storyLikeCount');
+            const storyLikeNames = document.getElementById('storyLikeNames');
             const storyCloseBtn = document.getElementById('storyClose');
             const storyNavLeft = document.getElementById('storyNavLeft');
             const storyNavRight = document.getElementById('storyNavRight');
@@ -926,6 +1200,8 @@
                 storyChallenge.style.display = photo.challenge_label ? '' : 'none';
                 storyCaption.textContent = photo.caption || '';
                 storyCaption.style.display = photo.caption ? '' : 'none';
+                storyLikeCount.textContent = photo.like_count || 0;
+                storyLikeNames.textContent = photo.liked_by?.length ? photo.liked_by.join(', ') : 'No reactions yet';
 
                 [...storyProgress.children].forEach((seg, i) => {
                     const fill = seg.querySelector('.story-progress-fill');

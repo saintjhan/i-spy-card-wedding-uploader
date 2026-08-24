@@ -22,7 +22,7 @@ class GuestAlbumController extends Controller
             ->whereHas('aiAnalysis', function ($ai): void {
                 $ai->where('challenge_met', true)->where('safety_status', 'safe');
             })
-            ->with('aiAnalysis')
+            ->with(['aiAnalysis', 'likes'])
             ->latest()
             ->get();
 
@@ -60,13 +60,15 @@ class GuestAlbumController extends Controller
                 'challenge' => $photo->challenge_key,
                 'caption' => $photo->caption,
                 'created_at' => $photo->created_at?->toIso8601String(),
+                'like_count' => $photo->likes->count(),
+                'liked_by' => $photo->likes->pluck('guest_name')->values(),
             ];
-        })->groupBy('folder_key')->map(fn (Collection $items, string $key): array => [
-            'key' => $key,
-            'label' => $items->first()['challenge_label'].' — '.$items->first()['name'],
-            'thumbnail' => $items->first(),
-            'count' => $items->count(),
-            'photos' => $items->values(),
+        })->map(fn (array $photo): array => [
+            'key' => 'photo-'.$photo['id'],
+            'label' => $photo['challenge_label'].' — '.$photo['name'],
+            'thumbnail' => $photo,
+            'count' => 1,
+            'photos' => collect([$photo]),
         ])->values();
     }
 }

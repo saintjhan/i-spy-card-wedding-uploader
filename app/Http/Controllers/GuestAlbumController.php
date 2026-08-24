@@ -28,10 +28,11 @@ class GuestAlbumController extends Controller
 
         $allFolders = $this->buildFolders($photos, $missionLabels);
         $currentPage = LengthAwarePaginator::resolveCurrentPage();
+        $perPage = 12;
         $folders = new LengthAwarePaginator(
-            $allFolders->forPage($currentPage, 10)->values(),
+            $allFolders->forPage($currentPage, $perPage)->values(),
             $allFolders->count(),
-            10,
+            $perPage,
             $currentPage,
             ['path' => LengthAwarePaginator::resolveCurrentPath()],
         );

@@ -647,6 +647,16 @@
             <p class="muted">Pick a scene and capture it during the wedding. Complete them all.</p>
             <div class="progress-copy"><span id="score">0</span> / {{ count($items) }} captured</div>
             <div class="progress"><span id="progressBar" style="width:0"></span></div>
+            <div class="admin-access">
+                <a class="admin-link" href="{{ route('guests.album') }}" aria-label="Shared album guest lounge">
+                    <span class="admin-icon" aria-hidden="true">♢</span>
+                    <span class="admin-copy">
+                        <strong>Shared Album</strong>
+                        <small>Guest Lounge</small>
+                    </span>
+                    <span class="admin-arrow" aria-hidden="true">→</span>
+                </a>
+            </div>
             <div class="mission-grid">
                 @foreach ($items as $index => $item)
                     <button class="mission" data-key="{{ $item['key'] }}" data-label="{{ $item['label'] }}"><span

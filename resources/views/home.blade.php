@@ -647,7 +647,7 @@
             <p class="muted">Pick a scene and capture it during the wedding. Complete them all.</p>
             <div class="progress-copy"><span id="score">0</span> / {{ count($items) }} captured</div>
             <div class="progress"><span id="progressBar" style="width:0"></span></div>
-            <div class="admin-access">
+            <div class="admin-access guest-lounge-card">
                 <a class="admin-link" href="{{ route('guests.album') }}" aria-label="Shared album guest lounge">
                     <span class="admin-icon" aria-hidden="true">♢</span>
                     <span class="guest-lounge-thumbs">
@@ -658,7 +658,7 @@
                         @endforelse
                     </span>
                     <span class="admin-copy">
-                        <strong>Explore the guest lounge</strong>
+                        <strong>Shared album</strong>
                         <small>{{ $guestPhotoCount }} photos and counting</small>
                     </span>
                     <span class="admin-arrow" aria-hidden="true">→</span>
@@ -684,7 +684,7 @@
                 @endif
                 @endforeach
             </div>
-            <div class="admin-access">
+            <div class="admin-access guest-lounge-card">
                 <a class="admin-link" href="{{ route('guests.album') }}" aria-label="Shared album guest lounge">
                     <span class="admin-icon" aria-hidden="true">♢</span>
                     <span class="admin-copy">

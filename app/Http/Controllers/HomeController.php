@@ -13,8 +13,15 @@ class HomeController extends Controller
     {
         $wedding = config('wedding');
         $wedding['theme'] = WeddingSetting::current()->toThemeArray();
-        $latestPhotos = Photo::query()->where('wedding_slug', 'default')->whereNotNull('disk_path')->where('converted', true)->latest()->limit(2)->get();
-        $guestPhotoCount = Photo::query()->where('wedding_slug', 'default')->whereNotNull('disk_path')->where('converted', true)->count();
+        $verifiedPhotos = fn ($query) => $query
+            ->where('wedding_slug', 'default')
+            ->whereNotNull('disk_path')
+            ->where('converted', true)
+            ->whereHas('aiAnalysis', function ($analysis): void {
+                $analysis->where('safety_status', 'safe')->where('challenge_met', true);
+            });
+        $latestPhotos = Photo::query()->where($verifiedPhotos)->latest()->limit(2)->get();
+        $guestPhotoCount = Photo::query()->where($verifiedPhotos)->count();
 
         return view('home', [
             'wedding' => $wedding,

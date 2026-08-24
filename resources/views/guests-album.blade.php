@@ -165,7 +165,8 @@
         .guest-top {
             position: relative;
             align-items: center;
-            margin: 34px 0 25px;
+            margin: 18px 0 30px;
+            padding: 18px 12px 0;
             text-align: center;
         }
 
@@ -188,7 +189,7 @@
 
         .guest-title {
             max-width: 560px;
-            margin: 0 0 10px;
+            margin: 0 auto 12px;
             color: color-mix(in srgb, var(--admin-primary) 88%, #28231f);
             font-size: clamp(38px, 6vw, 52px);
             line-height: .98;
@@ -196,7 +197,8 @@
         }
 
         .guest-top p {
-            margin: 0;
+            margin: 0 auto;
+            padding: 0 8px;
             font-size: 14px;
             color: #8f8580;
         }
@@ -441,7 +443,7 @@
             font-size: 12px;
             color: #6f6761;
             line-height: 1.3;
-            margin-top: 8px;
+            margin-top: 6px;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
@@ -469,7 +471,7 @@
             display: block;
             width: 28px;
             height: 28px;
-            margin: -18px 8px 0 auto;
+            margin: -15px 8px 0 auto;
             position: relative;
             z-index: 1;
             border-radius: 50%;
@@ -477,7 +479,7 @@
             color: #a47a70;
             box-shadow: 0 3px 9px rgba(91, 58, 55, .16);
             text-align: center;
-            font-size: 21px;
+            font-size: 22px;
             line-height: 30px;
         }
 
@@ -718,6 +720,8 @@
                 display: flex;
                 align-items: flex-start;
                 gap: 18px;
+                margin-top: 8px;
+                padding-top: 12px;
             }
 
             .guest-title {
@@ -843,7 +847,7 @@
                     </h1>
 
                     <p class="muted">
-                        Shared Moments - July 15, 2023
+                        Shared Moments - {{ now()->format('F j, Y') }}
                     </p>
 
                 </div>

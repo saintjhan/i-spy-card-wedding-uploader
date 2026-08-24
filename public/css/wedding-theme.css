@@ -335,12 +335,27 @@ h2 {
 }
 
 .guest-lounge-card .admin-link {
+  display: flex;
+  align-items: center;
   min-width: 0;
-  width: min(100%, 300px);
+  width: min(100%, 340px);
+  min-height: 96px;
   justify-content: flex-start;
-  padding: 12px 16px;
+  gap: 14px;
+  padding: 14px 16px;
+  border: 1px solid #ded8c9;
   border-radius: 16px;
   background: #fffdf9;
+  box-shadow: 0 5px 14px rgba(72, 64, 48, .06);
+}
+
+/* The lounge is shown once above the mission list. */
+.guest-lounge-card ~ .guest-lounge-card {
+  display: none;
+}
+
+.guest-lounge-card .admin-icon {
+  display: none;
 }
 
 .guest-lounge-thumbs {
@@ -349,6 +364,7 @@ h2 {
   height: 42px;
   flex: 0 0 58px;
   position: relative;
+  margin-left: 2px;
 }
 
 .guest-lounge-thumbs img {
@@ -365,6 +381,35 @@ h2 {
   left: 18px;
   top: 3px;
   transform: rotate(7deg);
+}
+
+.guest-lounge-card .admin-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.guest-lounge-card .admin-copy strong {
+  color: var(--ink);
+  font-family: Georgia, serif;
+  font-size: 17px;
+  font-style: italic;
+  font-weight: 500;
+  letter-spacing: 0;
+  line-height: 1.05;
+  text-transform: none;
+}
+
+.guest-lounge-card .admin-copy small {
+  margin-top: 5px;
+  color: var(--ink);
+  font-size: 12px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.guest-lounge-card .admin-arrow {
+  margin-left: auto;
+  color: var(--muted);
 }
 
 .guest-lounge-thumb {
@@ -430,7 +475,7 @@ h2 {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 10px;
-  margin-top: 25px;
+  margin-top: 14px;
 }
 
 .mission {

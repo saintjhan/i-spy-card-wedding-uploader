@@ -1618,6 +1618,10 @@
             }
         });
 
+        if (window.location.hash === '#leaderboard') {
+            document.querySelector('[data-target="leaderboard"]')?.click();
+        }
+
         function closeLightbox() {
             $('lightbox').classList.remove('open');
             $('lightbox').setAttribute('aria-hidden', 'true');

@@ -148,18 +148,59 @@
             padding: 0;
             border-radius: 50%;
             transform: translateX(-50%);
-            border: 1px solid rgba(255, 255, 255, .95);
-            background: rgba(255, 252, 248, .94);
-            color: #9b6570;
-            box-shadow: 0 10px 28px rgba(101, 65, 66, .2), 0 0 0 6px rgba(255, 255, 255, .22);
+            border: 1px solid color-mix(in srgb, var(--admin-primary) 80%, white);
+            background: var(--admin-primary);
+            color: white;
+            box-shadow: 0 10px 28px color-mix(in srgb, var(--admin-primary) 28%, transparent), 0 0 0 6px rgba(255, 255, 255, .22);
             backdrop-filter: blur(10px);
             -webkit-backdrop-filter: blur(10px);
         }
 
         .home-button:hover {
-            color: #7d4b58;
-            border-color: #e4b9b5;
+            color: white;
+            border-color: var(--admin-accent);
+            background: var(--admin-accent);
             transform: translateX(-50%) translateY(-2px);
+        }
+
+        .guest-bottom-nav {
+            position: fixed;
+            left: 50%;
+            bottom: 0;
+            z-index: 20;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            width: 100%;
+            padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+            transform: translateX(-50%);
+            border: 1px solid color-mix(in srgb, var(--admin-primary) 14%, white);
+            border-bottom: 0;
+            border-radius: 20px 20px 0 0;
+            background: white;
+            box-shadow: 0 -8px 24px color-mix(in srgb, var(--admin-primary) 12%, transparent);
+        }
+
+        .guest-bottom-nav a {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            min-height: 58px;
+            border-radius: 12px;
+            color: color-mix(in srgb, var(--admin-primary) 48%, #777);
+            font-size: 10px;
+            text-decoration: none;
+        }
+
+        .guest-bottom-nav a:hover,
+        .guest-bottom-nav a:focus-visible {
+            background: color-mix(in srgb, var(--admin-primary) 10%, transparent);
+            color: var(--admin-primary);
+        }
+
+        .guest-bottom-nav i {
+            font-size: 16px;
         }
 
         .guest-top {
@@ -709,7 +750,7 @@
         @media(max-width:600px) {
 
             .wrap {
-                padding: 36px 22px;
+                padding: 36px 22px 124px;
             }
 
             .top {
@@ -783,6 +824,12 @@
             .login-actions .button,
             .login-actions .admin-back {
                 width: 100%;
+            }
+        }
+
+        @media(min-width:601px) {
+            .guest-bottom-nav {
+                width: min(520px, calc(100% - 24px));
             }
         }
     </style>
@@ -908,6 +955,12 @@
                 </form>
             @endif
 
+            <nav class="guest-bottom-nav" aria-label="Album navigation">
+                <a href="{{ route('home') }}"><i class="fa-solid fa-house" aria-hidden="true"></i><span>Home</span></a>
+                <a href="#folderGrid" id="bottomViewAll"><i class="fa-solid fa-images" aria-hidden="true"></i><span>Album</span></a>
+                <a href="{{ route('home') }}#leaderboard"><i class="fa-solid fa-ranking-star" aria-hidden="true"></i><span>Leaderboard</span></a>
+            </nav>
+
         @endif
 
     </main>
@@ -993,6 +1046,7 @@
              * --------------------------------------------------------- */
             const folderGrid = document.getElementById('folderGrid');
             const viewAllMoments = document.getElementById('viewAllMoments');
+            const bottomViewAll = document.getElementById('bottomViewAll');
 
             function renderFolderGrid() {
                 if (!folderGrid) return;
@@ -1034,6 +1088,11 @@
                     });
                 });
             }
+
+            bottomViewAll?.addEventListener('click', event => {
+                event.preventDefault();
+                viewAllMoments?.click();
+            });
 
             if (folderGrid) {
                 folderGrid.addEventListener('click', async event => {

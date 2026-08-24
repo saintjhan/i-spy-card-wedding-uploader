@@ -47,7 +47,7 @@
         .wrap {
             max-width: 1050px;
             margin: auto;
-            padding: 55px 22px 92px;
+            padding: 55px 22px 125px;
         }
 
         h1 {
@@ -68,48 +68,90 @@
         }
 
         .actions {
-            display: flex;
+            position: fixed;
+            left: 50%;
+            bottom: 0;
+            z-index: 20;
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            grid-template-areas: 'themes guest logout';
             align-items: center;
-            gap: 9px;
-            flex: none;
+            width: 100%;
+            padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+            transform: translateX(-50%);
+            border: 1px solid color-mix(in srgb, var(--admin-primary) 14%, white);
+            border-bottom: 0;
+            border-radius: 20px 20px 0 0;
+            background: white;
+            box-shadow: 0 -8px 24px color-mix(in srgb, var(--admin-primary) 12%, transparent);
         }
 
         .actions form {
             margin: 0;
         }
 
-        .logout-action {
-            position: static;
-            margin: 26px 0 0;
+        .actions .button,
+        .actions form,
+        .actions form .button {
+            width: 100%;
+        }
+
+        .actions .button {
+            min-height: 58px;
+            flex-direction: column;
+            gap: 4px;
+            padding: 7px 4px;
+            border: 0;
+            border-radius: 12px;
+            background: transparent;
+            color: color-mix(in srgb, var(--admin-primary) 48%, #777);
+            font-size: 10px;
+            font-weight: 500;
+        }
+
+        .actions .button i {
+            font-size: 16px;
+        }
+
+        .actions .button:hover,
+        .actions .button:focus-visible {
+            border: 0;
+            background: color-mix(in srgb, var(--admin-primary) 10%, transparent);
+            color: var(--admin-primary);
+        }
+
+        .album-download {
             display: flex;
-            justify-content: center;
+            width: fit-content;
+            margin: 14px 0 0;
+            min-height: 42px;
+            border: 1px solid var(--admin-primary);
+            background: var(--admin-primary);
+            color: white;
+            box-shadow: 0 8px 18px color-mix(in srgb, var(--admin-primary) 20%, transparent);
         }
 
-        .logout-action .button {
-            width: 46px;
-            height: 46px;
-            min-height: 46px;
-            padding: 0;
-            border-radius: 50%;
-            border-color: rgba(221, 212, 204, .95);
-            background: rgba(255, 255, 255, .92);
-            color: #5f5650;
-            box-shadow: 0 10px 24px rgba(40, 35, 31, .10);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease, background .18s ease, color .18s ease;
-        }
-
-        .logout-action .button:hover {
-            background: #fff;
-            color: #28231f;
-            border-color: #cbbfb6;
+        .album-download:hover {
+            border-color: var(--admin-accent);
+            background: var(--admin-accent);
+            color: white;
             transform: translateY(-1px);
-            box-shadow: 0 12px 28px rgba(40, 35, 31, .14);
         }
 
-        .logout-action .button:active {
-            transform: translateY(0);
+        .actions > a:nth-child(1) {
+            grid-area: themes;
+        }
+
+        .actions > a:nth-child(2) {
+            grid-area: guest;
+        }
+
+        .actions > form {
+            grid-area: logout;
+        }
+
+        .top > div:first-child {
+            flex: 1;
         }
 
         .button {
@@ -547,7 +589,23 @@
         @media(max-width:600px) {
 
             .wrap {
-                padding: 36px 22px;
+                padding: 36px 22px 124px;
+            }
+
+            .actions {
+                width: 100%;
+                border-radius: 18px 18px 0 0;
+                padding-right: max(8px, env(safe-area-inset-right));
+                padding-left: max(8px, env(safe-area-inset-left));
+            }
+
+            .actions .button {
+                min-height: 56px;
+                font-size: 9px;
+            }
+
+            .album-download {
+                max-width: 100%;
             }
 
             .top {
@@ -555,22 +613,15 @@
             }
 
             .actions {
-                margin-top: 25px;
-                width: 100%;
-                display: grid;
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-            }
-
-            .actions .button {
-                width: 100%;
-            }
-
-            .actions > a {
-                width: 100%;
+                width: min(100%, 520px);
             }
 
             h1 {
                 font-size: 50px;
+            }
+
+            .top > div:first-child {
+                width: 100%;
             }
 
             .folder-grid {
@@ -592,6 +643,21 @@
 
             .login-actions .button,
             .login-actions .admin-back {
+                width: 100%;
+            }
+        }
+
+        @media(min-width:601px) and (max-width:900px) {
+            .wrap {
+                padding-right: 32px;
+                padding-left: 32px;
+            }
+
+            .top {
+                gap: 18px;
+            }
+
+            .actions {
                 width: 100%;
             }
         }
@@ -664,17 +730,36 @@
                         {{ $totalPhotos }} memories from your guests
                     </p>
 
+                    @if ($totalPhotos)
+                        <button class="button album-download" id="albumDownload" type="button">
+                            <i class="fa-solid fa-download" aria-hidden="true"></i>
+                            <span>Download all</span>
+                        </button>
+                    @endif
+
                 </div>
 
                 <div class="actions">
 
                     <a class="button" href="{{ route('admin.themes') }}">
-                        Themes
+                        <i class="fa-solid fa-palette" aria-hidden="true"></i>
+                        <span>Themes</span>
                     </a>
 
                     <a class="button" href="/">
-                        Guest page
+                        <i class="fa-solid fa-house" aria-hidden="true"></i>
+                        <span>Guest</span>
                     </a>
+
+                    @if ($authorized)
+                        <form method="post" action="/admin/logout" class="logout-action" aria-label="Log out">
+                            @csrf
+                            <button class="button" type="submit" aria-label="Log out" title="Log out">
+                                <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>
+                                <span>Log out</span>
+                            </button>
+                        </form>
+                    @endif
 
                 </div>
 
@@ -710,16 +795,6 @@
                 @endif
 
             </div>
-
-            @if ($authorized)
-                <form method="post" action="/admin/logout" class="logout-action" aria-label="Log out">
-                    @csrf
-
-                    <button class="button" type="submit" aria-label="Log out" title="Log out">
-                        <i class="fa-solid fa-right-from-bracket"></i>
-                    </button>
-                </form>
-            @endif
 
         @endif
 
@@ -771,6 +846,29 @@
     @if ($authorized)
         <script>
             const folders = @json($folders->items());
+            const albumDownload = document.getElementById('albumDownload');
+
+            albumDownload?.addEventListener('click', async () => {
+                albumDownload.disabled = true;
+                albumDownload.querySelector('span').textContent = 'Preparing downloads...';
+
+                try {
+                    for (const folder of folders) {
+                        for (const photo of folder.photos) {
+                            const response = await fetch(photo.url);
+                            const blobUrl = URL.createObjectURL(await response.blob());
+                            const link = document.createElement('a');
+                            link.href = blobUrl;
+                            link.download = `wedding-capture-${photo.id}.${photo.type === 'video' ? 'mp4' : 'jpg'}`;
+                            link.click();
+                            URL.revokeObjectURL(blobUrl);
+                        }
+                    }
+                } finally {
+                    albumDownload.disabled = false;
+                    albumDownload.querySelector('span').textContent = 'Download all';
+                }
+            });
             const csrfToken = document.querySelector('meta[name=csrf-token]').content;
             const STORY_DURATION_MS = 5000;
 

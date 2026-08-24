@@ -67,7 +67,7 @@
         </div>
         <div class="actions">
             <a class="button" href="{{ route('admin.album') }}">Back to album</a>
-            <a class="button" href="/">Guest page</a>
+            <a class="button" href="/">Guest</a>
         </div>
     </div>
 

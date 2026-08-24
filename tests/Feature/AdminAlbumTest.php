@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Photo;
+use App\Models\WeddingSetting;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
@@ -11,6 +12,22 @@ use Tests\TestCase;
 class AdminAlbumTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_guest_album_home_button_uses_the_current_theme_colors(): void
+    {
+        WeddingSetting::create([
+            'wedding_slug' => 'default',
+            'theme_name' => 'Custom',
+            'theme_primary' => '#123456',
+            'theme_accent' => '#abcdef',
+            'theme_background' => '#fefefe',
+        ]);
+
+        $this->get('/guests-album')
+            ->assertOk()
+            ->assertSee('background: var(--admin-primary)', false)
+            ->assertSee('border-color: var(--admin-accent)', false);
+    }
 
     public function test_admin_theme_page_is_grouped_into_presets_and_customization_sections(): void
     {

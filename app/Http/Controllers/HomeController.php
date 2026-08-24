@@ -20,7 +20,12 @@ class HomeController extends Controller
             ->whereHas('aiAnalysis', function ($analysis): void {
                 $analysis->where('safety_status', 'safe')->where('challenge_met', true);
             });
-        $latestPhotos = Photo::query()->where($verifiedPhotos)->latest()->limit(2)->get();
+        $latestPhotos = Photo::query()
+            ->where($verifiedPhotos)
+            ->where('type', 'image')
+            ->latest()
+            ->limit(2)
+            ->get();
         $guestPhotoCount = Photo::query()->where($verifiedPhotos)->count();
 
         return view('home', [

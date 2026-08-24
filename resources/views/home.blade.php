@@ -1119,7 +1119,7 @@
          * this exact upload, even if another guest uploads a photo at the
          * same time.
          */
-        async function waitForAnalysis(photoId, maxAttempts = 30) {
+        async function waitForAnalysis(photoId, maxAttempts = 45) {
             for (let attempt = 0; attempt < maxAttempts; attempt++) {
                 const data = await refresh(photoId);
                 if (data && data.latest_upload) {

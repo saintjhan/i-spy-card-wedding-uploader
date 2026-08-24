@@ -1190,25 +1190,21 @@ h2 {
 
 @keyframes missionScanSweep {
   0% {
-    top: -5%;
+    transform: translateY(-5%);
     opacity: 0;
   }
-
   6% {
     opacity: 1;
   }
-
   48% {
-    top: 48%;
+    transform: translateY(48%);
   }
-
   94% {
-    top: 105%;
+    transform: translateY(105%);
     opacity: 1;
   }
-
   100% {
-    top: 105%;
+    transform: translateY(105%);
     opacity: 0;
   }
 }

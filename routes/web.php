@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AdminAlbumController;
+use App\Http\Controllers\GuestAlbumController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\MissionController;
 use App\Http\Controllers\PhotoAiCallbackController;
@@ -32,6 +33,9 @@ Route::get('/mission/photo/{photo}', [MissionController::class, 'photo'])
 
 Route::get('/admin', [AdminAlbumController::class, 'index'])
     ->name('admin.album');
+
+Route::get('/guests-album', [GuestAlbumController::class, 'index'])
+    ->name('guests.album');
 
 Route::get('/admin/themes', [AdminAlbumController::class, 'themes'])
     ->name('admin.themes');

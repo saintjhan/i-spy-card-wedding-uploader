@@ -668,11 +668,11 @@
                 @endforeach
             </div>
             <div class="admin-access">
-                <a class="admin-link" href="{{ $base }}/admin" aria-label="Private album administration">
+                <a class="admin-link" href="{{ route('guests.album') }}" aria-label="Shared album guest lounge">
                     <span class="admin-icon" aria-hidden="true">♢</span>
                     <span class="admin-copy">
-                        <strong>Private album</strong>
-                        <small>Administration</small>
+                        <strong>Shared Album</strong>
+                        <small>Guest Lounge</small>
                     </span>
                     <span class="admin-arrow" aria-hidden="true">→</span>
                 </a>

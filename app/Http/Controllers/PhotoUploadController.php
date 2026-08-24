@@ -30,9 +30,9 @@ class PhotoUploadController extends Controller
         $isVideo = in_array($extension, config('wedding.allowed_video_extensions'), true);
 
         // Unique filename, same pattern as the original: Name_uniqid_original.ext
-        $fileName = $guestName . '_' . uniqid() . '_' . Str::slug(
-            pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME)
-        ) . '.' . $extension;
+        $fileName = Str::slug($guestName) . '_' . uniqid() . '_' . Str::slug(
+   	 pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME)
+		) . '.' . $extension;
 
         $icon = GuestIconResolver::resolve($guestName);
 

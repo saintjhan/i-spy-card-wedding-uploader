@@ -334,6 +334,25 @@ h2 {
   line-height: 1.1;
 }
 
+.guest-lounge-thumb {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #ece8d9;
+  color: var(--green);
+  transform: rotate(-6deg);
+}
+
+.guest-lounge-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 .admin-copy strong {
   font-family: "Montserrat", "DM Sans", sans-serif;
   font-size: 12px;

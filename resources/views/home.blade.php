@@ -650,9 +650,16 @@
             <div class="admin-access">
                 <a class="admin-link" href="{{ route('guests.album') }}" aria-label="Shared album guest lounge">
                     <span class="admin-icon" aria-hidden="true">♢</span>
+                    <span class="guest-lounge-thumb">
+                        @if ($latestPhoto && $latestPhoto['type'] !== 'video')
+                            <img src="{{ $latestPhoto['url'] }}" alt="Latest guest capture">
+                        @else
+                            <i class="fa-solid fa-images" aria-hidden="true"></i>
+                        @endif
+                    </span>
                     <span class="admin-copy">
-                        <strong>Shared Album</strong>
-                        <small>Guest Lounge</small>
+                        <strong>Explore the guest lounge</strong>
+                        <small>{{ $guestPhotoCount }} photos and counting</small>
                     </span>
                     <span class="admin-arrow" aria-hidden="true">→</span>
                 </a>
@@ -681,8 +688,8 @@
                 <a class="admin-link" href="{{ route('guests.album') }}" aria-label="Shared album guest lounge">
                     <span class="admin-icon" aria-hidden="true">♢</span>
                     <span class="admin-copy">
-                        <strong>Shared Album</strong>
-                        <small>Guest Lounge</small>
+                        <strong>Explore the guest lounge</strong>
+                        <small>{{ $guestPhotoCount }} photos and counting</small>
                     </span>
                     <span class="admin-arrow" aria-hidden="true">→</span>
                 </a>

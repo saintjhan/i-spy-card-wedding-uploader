@@ -650,12 +650,12 @@
             <div class="admin-access">
                 <a class="admin-link" href="{{ route('guests.album') }}" aria-label="Shared album guest lounge">
                     <span class="admin-icon" aria-hidden="true">♢</span>
-                    <span class="guest-lounge-thumb">
-                        @if ($latestPhoto && $latestPhoto['type'] !== 'video')
+                    <span class="guest-lounge-thumbs">
+                        @forelse ($latestPhotos as $latestPhoto)
                             <img src="{{ $latestPhoto['url'] }}" alt="Latest guest capture">
-                        @else
+                        @empty
                             <i class="fa-solid fa-images" aria-hidden="true"></i>
-                        @endif
+                        @endforelse
                     </span>
                     <span class="admin-copy">
                         <strong>Explore the guest lounge</strong>

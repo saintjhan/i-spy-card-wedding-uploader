@@ -13,15 +13,15 @@ class HomeController extends Controller
     {
         $wedding = config('wedding');
         $wedding['theme'] = WeddingSetting::current()->toThemeArray();
-        $latestPhoto = Photo::query()->where('wedding_slug', 'default')->whereNotNull('disk_path')->where('converted', true)->latest()->first();
+        $latestPhotos = Photo::query()->where('wedding_slug', 'default')->whereNotNull('disk_path')->where('converted', true)->latest()->limit(2)->get();
         $guestPhotoCount = Photo::query()->where('wedding_slug', 'default')->whereNotNull('disk_path')->where('converted', true)->count();
 
         return view('home', [
             'wedding' => $wedding,
-            'latestPhoto' => $latestPhoto ? [
-                'url' => URL::temporarySignedRoute('mission.photo', now()->addHours(2), ['photo' => $latestPhoto->id], false),
-                'type' => $latestPhoto->type,
-            ] : null,
+            'latestPhotos' => $latestPhotos->map(fn (Photo $photo): array => [
+                'url' => URL::temporarySignedRoute('mission.photo', now()->addHours(2), ['photo' => $photo->id], false),
+                'type' => $photo->type,
+            ]),
             'guestPhotoCount' => $guestPhotoCount,
         ]);
     }
